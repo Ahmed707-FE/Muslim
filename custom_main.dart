@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:adhan/adhan.dart';
+import 'azkar_data.dart';
 
 void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: MainScreen())));
 
@@ -56,6 +57,7 @@ class _QuranIndexPageState extends State<QuranIndexPage> {
     ]);
   }
 }
+
 class AzkarPage extends StatefulWidget {
   const AzkarPage({super.key});
   @override
@@ -64,22 +66,15 @@ class AzkarPage extends StatefulWidget {
 
 class _AzkarPageState extends State<AzkarPage> {
   String _cat = 'الصباح';
-  final _items = [
-    {'c': 'الصباح', 't': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.', 'n': 1},
-    {'c': 'الصباح', 't': 'اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ...', 'n': 1},
-    {'c': 'الصباح', 't': 'بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ.', 'n': 3},
-    {'c': 'المساء', 't': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.', 'n': 1},
-    {'c': 'المساء', 't': 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', 'n': 3},
-    {'c': 'النوم', 't': 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.', 'n': 1},
-  ];
+  final _items = fullAzkarData.map((e) => Map<String, dynamic>.from(e)).toList();
   @override
   Widget build(BuildContext context) {
     final list = _items.where((e) => e['c'] == _cat).toList();
     return Column(children: [
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: ['الصباح', 'المساء', 'النوم'].map((c) => Padding(padding: const EdgeInsets.all(6), child: ChoiceChip(label: Text(c), selected: _cat == c, onSelected: (_) => setState(() => _cat = c)))).toList()),
+      SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: ['الصباح', 'المساء', 'النوم', 'بعد الصلاة'].map((c) => Padding(padding: const EdgeInsets.all(4), child: ChoiceChip(label: Text(c), selected: _cat == c, onSelected: (_) => setState(() => _cat = c)))).toList())),
       Expanded(child: ListView.builder(padding: const EdgeInsets.all(12), itemCount: list.length, itemBuilder: (ctx, i) {
         final item = list[i];
-        return Card(child: ListTile(onTap: () { if ((item['n'] as int) > 0) setState(() => item['n'] = (item['n'] as int) - 1); }, title: Text(item['t'] as String, style: const TextStyle(fontSize: 18)), trailing: CircleAvatar(backgroundColor: const Color(0xFF0F5132), child: Text('${item['n']}', style: const TextStyle(color: Colors.white)))));
+        return Card(child: ListTile(onTap: () { if ((item['n'] as int) > 0) setState(() => item['n'] = (item['n'] as int) - 1); }, title: Text(item['t'] as String, style: const TextStyle(fontSize: 18, height: 1.5)), trailing: CircleAvatar(backgroundColor: item['n'] == 0 ? Colors.green : const Color(0xFF0F5132), child: Text(item['n'] == 0 ? '✔' : '${item['n']}', style: const TextStyle(color: Colors.white)))));
       })),
     ]);
   }
