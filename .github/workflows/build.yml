@@ -27,6 +27,16 @@ jobs:
         run: |
           flutter create temp_app
           cp custom_main.dart temp_app/lib/main.dart
+          
+          # تصحيح أي أقواس أو روابط ناقصة نتجت عن النسخ تلقائياً
+          sed -i 's/List spans =;/List<TextSpan> spans = [];/g' temp_app/lib/main.dart
+          sed -i 's/http:\/\/https://ip-api.com:\/\/ip-api.com\/json/g' temp_app/lib/main.dart
+          sed -i 's/https:\/\/alquran.cloud"/https:\/\/api.alquran.cloud\/v1\/surah"/g' temp_app/lib/main.dart
+          sed -i 's/https:\/\/alquran.cloud{widget.num}/https:\/\/api.alquran.cloud\/v1\/surah\/${widget.num}/g' temp_app/lib/main.dart
+          sed -i 's/islamic.network{widget.num}/https:\/\/cdn.islamic.network\/quran\/audio-surah\/128\/$reciter\/${widget.num}/g' temp_app/lib/main.dart
+          sed -i 's/RegExp(r'\''\[(\[a-z\]):?\\d\*\$\$\(\[^\$\$\]\+\)\]'')/RegExp(r'\''\\[([a-z]):?\\d*\\[([^\\]]+)\\]'\'')/g' temp_app/lib/main.dart
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' temp_app/android/app/src/main/AndroidManifest.xml
+
           cd temp_app
           flutter pub add http just_audio adhan
           flutter build apk --release
