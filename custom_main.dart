@@ -1,15 +1,30 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:adhan/adhan.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest.dart' as tz;
-import 'package:timezone/timezone.dart' as tz;
 
-// ================= 1. بيانات الأذكار =================
+void main() {
+  runApp(const MuslimApp());
+}
+
+class MuslimApp extends StatelessWidget {
+  const MuslimApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'تطبيق المسلم',
+      theme: ThemeData(primarySwatch: Colors.teal),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+// ================= بيانات الأذكار =================
 class ZekrModel {
   final String text;
   final int count;
@@ -53,111 +68,14 @@ final Map<String, List<ZekrModel>> allAzkar = {
   ],
 };
 
-final List<String> shortAzkarNotifications = [
+final List<String> reminderAzkar = [
   'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
   'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
   'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
   'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
-  'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ',
 ];
 
-// ================= 2. خدمة الإشعارات والأذان =================
-class NotificationService {
-  static final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
-
-  static Future<void> init() async {
-    tz.initializeTimeZones();
-    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const InitializationSettings settings = InitializationSettings(android: androidSettings);
-    await _notifications.initialize(settings);
-
-    // جدولة 48 إشعاراً للأذكار (بمعدل ذكر كل 30 دقيقة على مدار 24 ساعة)
-    await scheduleHalfHourlyAzkar();
-  }
-
-  static Future<void> scheduleHalfHourlyAzkar() async {
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-      'azkar_channel', 'إشعارات الأذكار',
-      importance: Importance.high, priority: Priority.high,
-    );
-
-    final now = DateTime.now();
-    for (int i = 1; i <= 48; i++) {
-      final scheduledTime = now.add(Duration(minutes: 30 * i));
-      final zekr = shortAzkarNotifications[i % shortAzkarNotifications.length];
-      await _notifications.zonedSchedule(
-        100 + i,
-        'فَذَكِّرْ',
-        zekr,
-        tz.TZDateTime.from(scheduledTime, tz.local),
-        const NotificationDetails(android: androidDetails),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-      );
-    }
-  }
-
-  static Future<PrayerTimes?> setupPrayerTimesWithGPS() async {
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) return null;
-    }
-
-    Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-    final myCoordinates = Coordinates(position.latitude, position.longitude);
-    final params = CalculationMethod.dubai.getParameters();
-    params.madhab = Madhab.shafi;
-
-    final prayerTimes = PrayerTimes.today(myCoordinates, params);
-
-    _scheduleAdhan(1, 'صلاة الفجر', prayerTimes.fajr);
-    _scheduleAdhan(2, 'صلاة الظهر', prayerTimes.dhuhr);
-    _scheduleAdhan(3, 'صلاة العصر', prayerTimes.asr);
-    _scheduleAdhan(4, 'صلاة المغرب', prayerTimes.maghrib);
-    _scheduleAdhan(5, 'صلاة العشاء', prayerTimes.isha);
-
-    return prayerTimes;
-  }
-
-  static Future<void> _scheduleAdhan(int id, String prayerName, DateTime time) async {
-    if (time.isBefore(DateTime.now())) return;
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-      'adhan_channel', 'تنبيهات الأذان',
-      importance: Importance.max, priority: Priority.high, playSound: true,
-    );
-
-    await _notifications.zonedSchedule(
-      id, 'حان الآن موعد $prayerName', 'حي على الصلاة.. حي على الفلاح',
-      tz.TZDateTime.from(time, tz.local),
-      const NotificationDetails(android: androidDetails),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-    );
-  }
-}
-
-// ================= 3. تشغيل التطبيق والصفحة الرئيسية =================
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await NotificationService.init();
-  runApp(const MuslimApp());
-}
-
-class MuslimApp extends StatelessWidget {
-  const MuslimApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'تطبيق المسلم',
-      theme: ThemeData(primarySwatch: Colors.teal),
-      home: const HomeScreen(),
-    );
-  }
-}
-
+// ================= الشاشة الرئيسية =================
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -166,19 +84,57 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   PrayerTimes? prayerTimes;
-  bool isLoadingLocation = true;
+  String cityName = 'جاري تحديد الموقع...';
+  bool isLoading = true;
+  Timer? _zekrTimer;
 
   @override
   void initState() {
     super.initState();
-    loadPrayerTimes();
+    fetchLocationAndPrayers();
+    // تنبيه ذكر تلقائي كل 30 دقيقة
+    _zekrTimer = Timer.periodic(const Duration(minutes: 30), (timer) {
+      if (!mounted) return;
+      final zekr = reminderAzkar[Random().nextInt(reminderAzkar.length)];
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('فَذَكِّرْ: $zekr', textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 16)),
+          backgroundColor: Colors.teal.shade800,
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    });
   }
 
-  Future<void> loadPrayerTimes() async {
-    final times = await NotificationService.setupPrayerTimesWithGPS();
+  @override
+  void dispose() {
+    _zekrTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> fetchLocationAndPrayers() async {
+    try {
+      final res = await http.get(Uri.parse('http://ip-api.com'));
+      if (res.statusCode == 200) {
+        final data = json.decode(res.body);
+        final coords = Coordinates(data['lat'], data['lon']);
+        final params = CalculationMethod.egyptian.getParameters();
+        params.madhab = Madhab.shafi;
+        setState(() {
+          cityName = data['city'] ?? 'موقعك الحالي';
+          prayerTimes = PrayerTimes.today(coords, params);
+          isLoading = false;
+        });
+        return;
+      }
+    } catch (_) {}
+    // إحداثيات افتراضية (مكة المكرمة) في حال عدم توفر الإنترنت
+    final coords = Coordinates(21.4225, 39.8262);
+    final params = CalculationMethod.umm_al_qura.getParameters();
     setState(() {
-      prayerTimes = times;
-      isLoadingLocation = false;
+      cityName = 'مكة المكرمة';
+      prayerTimes = PrayerTimes.today(coords, params);
+      isLoading = false;
     });
   }
 
@@ -196,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('تطبيق المسلم المتكامل'),
+          title: const Text('تطبيق المسلم'),
           centerTitle: true,
           backgroundColor: Colors.teal.shade700,
           foregroundColor: Colors.white,
@@ -214,32 +170,87 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      const Text('مواقيت الصلاة حسب موقعك', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.teal)),
+                      Text('مواقيت الصلاة ($cityName)', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.teal)),
                       const Divider(),
-                      isLoadingLocation
-                          ? const Padding(padding: EdgeInsets.all(16.0), child: CircularProgressIndicator())
-                          : prayerTimes == null
-                              ? TextButton.icon(
-                                  onPressed: loadPrayerTimes,
-                                  icon: const Icon(Icons.location_on),
-                                  label: const Text('اضغط لتفعيل GPS وجلب المواقيت'),
-                                )
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                  children: [
-                                    _prayerColumn('الفجر', formatTime(prayerTimes!.fajr)),
-                                    _prayerColumn('الظهر', formatTime(prayerTimes!.dhuhr)),
-                                    _prayerColumn('العصر', formatTime(prayerTimes!.asr)),
-                                    _prayerColumn('المغرب', formatTime(prayerTimes!.maghrib)),
-                                    _prayerColumn('العشاء', formatTime(prayerTimes!.isha)),
-                                  ],
-                                ),
+                      isLoading
+                          ? const CircularProgressIndicator()
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                _prayerCol('الفجر', formatTime(prayerTimes?.fajr)),
+                                _prayerCol('الظهر', formatTime(prayerTimes?.dhuhr)),
+                                _prayerCol('العصر', formatTime(prayerTimes?.asr)),
+                                _prayerCol('المغرب', formatTime(prayerTimes?.maghrib)),
+                                _prayerCol('العشاء', formatTime(prayerTimes?.isha)),
+                              ],
+                            ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              InkWell(
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuranScreen())),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(color: Colors.teal.shade700, borderRadius: BorderRadius.circular(16)),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.menu_book_rounded, color: Colors.white, size: 40),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('القرآن الكريم المجود', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                            SizedBox(height: 4),
+                            Text('قراءة بألوان التجويد واستماع للقراء', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.arrow_forward_ios, color: Colors.white),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 20),
-              InkWell(
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuranScreen())),
-                child: Container(
-                  padding: const EdgeInsets.all(20),
+              const Text('حصن المسلم والأذكار', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 2,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                childAspectRatio: 1.5,
+                children: allAzkar.keys.map((category) {
+                  return InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => AzkarListScreen(categoryName: category, azkarList: allAzkar[category]!)),
+                    ),
+                    child: Card(
+                      elevation: 3,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.spa, color: Colors.teal, size: 30),
+                          const SizedBox(height: 8),
+                          Text(category, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _prayerCol(String name, String time) {
+    return Column(
+      children: [
