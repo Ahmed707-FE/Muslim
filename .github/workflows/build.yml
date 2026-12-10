@@ -1,1 +1,37 @@
+name: Build Muslim App
 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Build Flutter App
+        run: |
+          flutter create --org com.ahmed707.muslim --project-name muslim_app /tmp/muslim_app
+          cp custom_main.dart /tmp/muslim_app/lib/main.dart
+          cd /tmp/muslim_app
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muslim-App-APK
+          path: /tmp/muslim_app/build/app/outputs/flutter-apk/app-release.apk
