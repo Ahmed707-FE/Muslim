@@ -58,21 +58,18 @@ class _MainScreenState extends State<MainScreen> {
       final t = PrayerTimes.today(Coordinates(25.2048, 55.2708), CalculationMethod.dubai.getParameters());
       final prayers = {'الفجر': t.fajr, 'الظهر': t.dhuhr, 'العصر': t.asr, 'المغرب': t.maghrib, 'العشاء': t.isha};
       prayers.forEach((name, time) {
-        if (now.hour == time.hour && now.minute == time.minute) {
-          _triggerAzan(name);
-        }
+        if (now.hour == time.hour && now.minute == time.minute) _triggerAzan(name);
       });
     }
 
-    if (_autoZikr && _ticks % _intervalMin == 0) {
-      _sendZikrNotification();
-    }
+    if (_autoZikr && _ticks % _intervalMin == 0) _sendZikrNotification();
   }
 
   Future<void> _triggerAzan(String prayerName) async {
     const details = NotificationDetails(android: AndroidNotificationDetails('azan_ch', 'الأذان', importance: Importance.max, priority: Priority.high));
     await notifPlugin.show(999, 'حان الآن موعد أذان $prayerName 🕌', 'الله أكبر، الله أكبر...', details);
-    await azanPlayer.play(UrlSource('https://islamcan.com'));
+    final azanUri = Uri.https('https://islamcan.com', '/audio/adhan/azan1.mp3').toString();
+    await azanPlayer.play(UrlSource(azanUri));
   }
 
   Future<void> _sendZikrNotification() async {
@@ -108,12 +105,7 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final screens = [const QuranIndexPage(), const TajweedMushafPage(), const AzkarPage(), const TasbihPage(), const PrayerPage()];
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('مسلم - رفيقك اليومي', style: TextStyle(color: Colors.white)),
-        backgroundColor: const Color(0xFF0F5132),
-        centerTitle: true,
-        actions: [IconButton(icon: const Icon(Icons.notifications_active, color: Colors.white), onPressed: _showSettings)],
-      ),
+      appBar: AppBar(title: const Text('مسلم - رفيقك اليومي', style: TextStyle(color: Colors.white)), backgroundColor: const Color(0xFF0F5132), centerTitle: true, actions: [IconButton(icon: const Icon(Icons.notifications_active, color: Colors.white), onPressed: _showSettings)]),
       body: screens[_idx],
       bottomNavigationBar: NavigationBar(selectedIndex: _idx, onDestinationSelected: (v) => setState(() => _idx = v), destinations: const [
         NavigationDestination(icon: Icon(Icons.menu_book), label: 'السور والصوت'),
@@ -125,6 +117,7 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 }
+
 class TajweedMushafPage extends StatefulWidget {
   const TajweedMushafPage({super.key});
   @override
@@ -136,7 +129,7 @@ class _TajweedMushafPageState extends State<TajweedMushafPage> {
   @override
   Widget build(BuildContext context) {
     final pStr = _page.toString().padLeft(3, '0');
-    final imgUrl = 'https://mp3quran.net';
+    final imgUrl = Uri.https('www.mp3quran.net', '/api/quran_pages_tajweed/$pStr.jpg').toString();
     return Column(children: [
       Container(color: Colors.green.shade50, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         IconButton(icon: const Icon(Icons.arrow_back_ios), onPressed: _page < 604 ? () => setState(() => _page++) : null),
@@ -198,8 +191,8 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
       await _player.pause();
       setState(() => _playing = false);
     } else {
-      final url = 'https://islamic.network{widget.surah}.mp3';
-      await _player.play(UrlSource(url));
+      final audioUri = Uri.https('cdn.islamic.network', '/quran/audio-surah/128/$_reciter/${widget.surah}.mp3').toString();
+      await _player.play(UrlSource(audioUri));
       setState(() => _playing = true);
     }
   }
@@ -207,92 +200,4 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
   Future<void> _showTafsir(int verse) async {
     showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
     try {
-      final res = await http.get(Uri.parse('https://alquran.cloud{widget.surah}:$verse/ar.muyassar'));
-      if (!mounted) return;
-      Navigator.pop(context);
-      final text = jsonDecode(res.body)['data']['text'];
-      showModalBottomSheet(context: context, builder: (_) => Directionality(textDirection: TextDirection.rtl, child: Padding(padding: const EdgeInsets.all(20), child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('التفسير الميسر - آية $verse', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F5132))),
-        const Divider(),
-        Text(text, style: const TextStyle(fontSize: 18, height: 1.7)),
-      ])))));
-    } catch (_) {
-      if (mounted) Navigator.pop(context);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final count = quran.getVerseCount(widget.surah);
-    return Scaffold(
-      appBar: AppBar(title: Text('سورة ${quran.getSurahNameArabic(widget.surah)}', style: const TextStyle(color: Colors.white)), backgroundColor: const Color(0xFF0F5132), iconTheme: const IconThemeData(color: Colors.white)),
-      body: Column(children: [
-        Container(color: Colors.green.shade50, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          DropdownButton<String>(value: _reciter, items: _reciters.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(), onChanged: (v) async { await _player.stop(); setState(() { _reciter = v!; _playing = false; }); }),
-          ElevatedButton.icon(onPressed: _toggleAudio, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F5132)), icon: Icon(_playing ? Icons.pause : Icons.play_arrow, color: Colors.white), label: Text(_playing ? 'إيقاف' : 'استماع', style: const TextStyle(color: Colors.white))),
-        ])),
-        const Padding(padding: EdgeInsets.all(6), child: Text('اضغط على أي آية لعرض التفسير الميسر', style: TextStyle(color: Colors.grey, fontSize: 13))),
-        Expanded(child: ListView.builder(padding: const EdgeInsets.all(12), itemCount: count, itemBuilder: (ctx, i) {
-          final v = i + 1;
-          return ListTile(onTap: () => _showTafsir(v), title: Text('${quran.getVerse(widget.surah, v)} ﴿$v﴾', textAlign: TextAlign.justify, style: const TextStyle(fontSize: 21, height: 1.9)));
-        })),
-      ]),
-    );
-  }
-}
-
-class AzkarPage extends StatefulWidget {
-  const AzkarPage({super.key});
-  @override
-  State<AzkarPage> createState() => _AzkarPageState();
-}
-
-class _AzkarPageState extends State<AzkarPage> {
-  String _cat = 'الصباح';
-  final _items = fullAzkarData.map((e) => Map<String, dynamic>.from(e)).toList();
-  @override
-  Widget build(BuildContext context) {
-    final list = _items.where((e) => e['c'] == _cat).toList();
-    return Column(children: [
-      SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: ['الصباح', 'المساء', 'النوم', 'بعد الصلاة'].map((c) => Padding(padding: const EdgeInsets.all(4), child: ChoiceChip(label: Text(c), selected: _cat == c, onSelected: (_) => setState(() => _cat = c)))).toList())),
-      Expanded(child: ListView.builder(padding: const EdgeInsets.all(12), itemCount: list.length, itemBuilder: (ctx, i) {
-        final item = list[i];
-        return Card(child: ListTile(onTap: () { if ((item['n'] as int) > 0) setState(() => item['n'] = (item['n'] as int) - 1); }, title: Text(item['t'] as String, style: const TextStyle(fontSize: 18, height: 1.5)), trailing: CircleAvatar(backgroundColor: item['n'] == 0 ? Colors.green : const Color(0xFF0F5132), child: Text(item['n'] == 0 ? '✔' : '${item['n']}', style: const TextStyle(color: Colors.white)))));
-      })),
-    ]);
-  }
-}
-
-class TasbihPage extends StatefulWidget {
-  const TasbihPage({super.key});
-  @override
-  State<TasbihPage> createState() => _TasbihPageState();
-}
-
-class _TasbihPageState extends State<TasbihPage> {
-  int _c = 0;
-  @override
-  Widget build(BuildContext context) {
-    return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      const Text('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      Text('$_c', style: const TextStyle(fontSize: 70, fontWeight: FontWeight.bold, color: Color(0xFF0F5132))),
-      ElevatedButton(onPressed: () => setState(() => _c++), style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F5132), padding: const EdgeInsets.all(40), shape: const CircleBorder()), child: const Text('سبّح', style: TextStyle(fontSize: 26, color: Colors.white))),
-      TextButton(onPressed: () => setState(() => _c = 0), child: const Text('تصفير')),
-    ]));
-  }
-}
-
-class PrayerPage extends StatelessWidget {
-  const PrayerPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final t = PrayerTimes.today(Coordinates(25.2048, 55.2708), CalculationMethod.dubai.getParameters());
-    String f(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-    final p = [['الفجر', f(t.fajr)], ['الظهر', f(t.dhuhr)], ['العصر', f(t.asr)], ['المغرب', f(t.maghrib)], ['العشاء', f(t.isha)]];
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      ...p.map((e) => Card(child: ListTile(leading: const Icon(Icons.mosque, color: Color(0xFF0F5132)), title: Text(e[0], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)), trailing: Text(e[1], style: const TextStyle(fontSize: 18))))),
-      const SizedBox(height: 12),
-      ElevatedButton.icon(onPressed: () => azanPlayer.stop(), style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade700), icon: const Icon(Icons.volume_off, color: Colors.white), label: const Text('إيقاف صوت الأذان', style: TextStyle(color: Colors.white))),
-    ]);
-  }
-}
+      final tafsirUri = Uri.https('api.alquran.cloud', '/v1/ayah/${widget.surah}:$verse/ar.muyassar');
