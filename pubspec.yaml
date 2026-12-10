@@ -1,0 +1,10 @@
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  just_audio: ^0.9.36
+  geolocator: ^11.0.0                 # لتحديد الموقع GPS
+  adhan: ^2.0.0+1                     # لحساب مواقيت الصلاة بدقة بدون إنترنت
+  flutter_local_notifications: ^17.0.0 # لإشعارات الأذان والأذكار
+  timezone: ^0.9.2                    # لضبط توقيت الإشعارات
+  workmanager: ^0.5.2                 # لتشغيل إشعارات الأذكار كل نصف ساعة في الخلفية
