@@ -8,7 +8,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:workmanager/workmanager.dart';
 
 // ================= 1. بيانات الأذكار =================
 class ZekrModel {
@@ -59,22 +58,10 @@ final List<String> shortAzkarNotifications = [
   'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
   'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
   'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+  'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ',
 ];
 
 // ================= 2. خدمة الإشعارات والأذان =================
-const String azkarTaskName = "periodicAzkarTask";
-
-@pragma('vm:entry-point')
-void callbackDispatcher() {
-  Workmanager().executeTask((task, inputData) async {
-    if (task == azkarTaskName) {
-      final randomZekr = shortAzkarNotifications[Random().nextInt(shortAzkarNotifications.length)];
-      await NotificationService.showInstantNotification('فَذَكِّرْ', randomZekr);
-    }
-    return Future.value(true);
-  });
-}
-
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
 
@@ -84,16 +71,30 @@ class NotificationService {
     const InitializationSettings settings = InitializationSettings(android: androidSettings);
     await _notifications.initialize(settings);
 
-    await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
-    await Workmanager().registerPeriodicTask("1", azkarTaskName, frequency: const Duration(minutes: 30));
+    // جدولة 48 إشعاراً للأذكار (بمعدل ذكر كل 30 دقيقة على مدار 24 ساعة)
+    await scheduleHalfHourlyAzkar();
   }
 
-  static Future<void> showInstantNotification(String title, String body) async {
+  static Future<void> scheduleHalfHourlyAzkar() async {
     const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
       'azkar_channel', 'إشعارات الأذكار',
       importance: Importance.high, priority: Priority.high,
     );
-    await _notifications.show(Random().nextInt(1000), title, body, const NotificationDetails(android: androidDetails));
+
+    final now = DateTime.now();
+    for (int i = 1; i <= 48; i++) {
+      final scheduledTime = now.add(Duration(minutes: 30 * i));
+      final zekr = shortAzkarNotifications[i % shortAzkarNotifications.length];
+      await _notifications.zonedSchedule(
+        100 + i,
+        'فَذَكِّرْ',
+        zekr,
+        tz.TZDateTime.from(scheduledTime, tz.local),
+        const NotificationDetails(android: androidDetails),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    }
   }
 
   static Future<PrayerTimes?> setupPrayerTimesWithGPS() async {
