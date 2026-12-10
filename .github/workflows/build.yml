@@ -29,6 +29,15 @@ jobs:
           cp custom_main.dart temp_app/lib/main.dart
           cd temp_app
           flutter pub add http just_audio adhan geolocator flutter_local_notifications timezone workmanager
+          
+          # تفعيل Desugaring وضبط minSdk تلقائياً لعمل الإشعارات والـ GPS
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle || true
+          sed -i 's/compileOptions {/compileOptions {\n        isCoreLibraryDesugaringEnabled = true/g' android/app/build.gradle.kts || true
+          sed -i 's/compileOptions {/compileOptions {\n        coreLibraryDesugaringEnabled true/g' android/app/build.gradle || true
+          sed -i 's/dependencies {/dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")/g' android/app/build.gradle.kts || true
+          sed -i 's/dependencies {/dependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"/g' android/app/build.gradle || true
+
           flutter build apk --release
 
       - name: Upload APK
