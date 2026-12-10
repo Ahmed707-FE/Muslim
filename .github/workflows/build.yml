@@ -31,8 +31,7 @@ jobs:
           rm -f lib/main.dart
           cp "$SRC_FILE" lib/main.dart
           cp "$AZKAR_FILE" lib/azkar_data.dart
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
-          flutter pub add quran adhan audioplayers http
+          flutter pub add quran adhan audioplayers http flutter_local_notifications
           flutter pub get
           flutter build apk --release
           flutter build appbundle --release
@@ -40,7 +39,7 @@ jobs:
       - name: Upload APK and Store Bundle
         uses: actions/upload-artifact@v4
         with:
-          name: Muslim-App-V4
+          name: Muslim-App-V6
           path: |
             /tmp/muslim_app/build/app/outputs/flutter-apk/app-release.apk
             /tmp/muslim_app/build/app/outputs/bundle/release/app-release.aab
