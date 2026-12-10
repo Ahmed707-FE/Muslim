@@ -7,10 +7,13 @@ import 'package:adhan/adhan.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:geolocator/geolocator.dart';
 import 'azkar_data.dart';
 
 final FlutterLocalNotificationsPlugin notifPlugin = FlutterLocalNotificationsPlugin();
 final AudioPlayer azanPlayer = AudioPlayer();
+Coordinates userCoords = Coordinates(25.2048, 55.2708);
+String locationStatus = 'جاري تحديد موقعك بالـ GPS...';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,23 +32,43 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _idx = 0;
   Timer? _mainTimer;
-  int _intervalMin = 15;
+  int _intervalMin = 60;
   bool _autoZikr = true;
   bool _autoAzan = true;
   int _lastMinuteChecked = -1;
   int _ticks = 0;
 
   final _shortZikr = [
-    'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
     'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
+    'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+    'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
+    'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
     'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
-    'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ',
   ];
 
   @override
   void initState() {
     super.initState();
+    _detectLocation();
     _mainTimer = Timer.periodic(const Duration(seconds: 15), (_) => _checkEvents());
+  }
+
+  Future<void> _detectLocation() async {
+    try {
+      LocationPermission perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
+      if (perm == LocationPermission.whileInUse || perm == LocationPermission.always) {
+        final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.low);
+        setState(() {
+          userCoords = Coordinates(pos.latitude, pos.longitude);
+          locationStatus = 'محدث تلقائياً حسب موقعك (GPS) ✔';
+        });
+      } else {
+        setState(() => locationStatus = 'يرجى تفعيل إذن الموقع لحساب مواقيت مدينتك');
+      }
+    } catch (_) {
+      setState(() => locationStatus = 'تعذر تحديد الموقع، تم استخدام التوقيت الافتراضي');
+    }
   }
 
   void _checkEvents() {
@@ -55,7 +78,8 @@ class _MainScreenState extends State<MainScreen> {
     _ticks++;
 
     if (_autoAzan) {
-      final t = PrayerTimes.today(Coordinates(25.2048, 55.2708), CalculationMethod.dubai.getParameters());
+      final params = CalculationMethod.muslim_world_league.getParameters();
+      final t = PrayerTimes.today(userCoords, params);
       final prayers = {'الفجر': t.fajr, 'الظهر': t.dhuhr, 'العصر': t.asr, 'المغرب': t.maghrib, 'العشاء': t.isha};
       prayers.forEach((name, time) {
         if (now.hour == time.hour && now.minute == time.minute) _triggerAzan(name);
@@ -88,14 +112,19 @@ class _MainScreenState extends State<MainScreen> {
     showModalBottomSheet(context: context, builder: (_) => StatefulBuilder(builder: (ctx, setModal) => Directionality(textDirection: TextDirection.rtl, child: Padding(
       padding: const EdgeInsets.all(20),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('إعدادات الأذان والتذكير بالأذكار', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F5132))),
+        const Text('إعدادات الأذان وإشعارات الأذكار', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F5132))),
         SwitchListTile(title: const Text('تشغيل الأذان تلقائياً وقت الصلاة'), value: _autoAzan, onChanged: (v) { setState(() => _autoAzan = v); setModal(() {}); }),
-        SwitchListTile(title: const Text('تفعيل إشعارات الأذكار التلقائية'), value: _autoZikr, onChanged: (v) { setState(() => _autoZikr = v); setModal(() {}); }),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [15, 30, 60].map((m) => ChoiceChip(label: Text('كل $m د'), selected: _intervalMin == m, onSelected: (_) { setState(() => _intervalMin = m); setModal(() {}); })).toList()),
+        SwitchListTile(title: const Text('إشعارات الأذكار الجانبية التلقائية'), value: _autoZikr, onChanged: (v) { setState(() => _autoZikr = v); setModal(() {}); }),
+        Wrap(spacing: 8, children: [
+          ChoiceChip(label: const Text('كل 30 د'), selected: _intervalMin == 30, onSelected: (_) { setState(() => _intervalMin = 30); setModal(() {}); }),
+          ChoiceChip(label: const Text('كل ساعة'), selected: _intervalMin == 60, onSelected: (_) { setState(() => _intervalMin = 60); setModal(() {}); }),
+          ChoiceChip(label: const Text('كل ساعتين'), selected: _intervalMin == 120, onSelected: (_) { setState(() => _intervalMin = 120); setModal(() {}); }),
+          ChoiceChip(label: const Text('كل 3 ساعات'), selected: _intervalMin == 180, onSelected: (_) { setState(() => _intervalMin = 180); setModal(() {}); }),
+        ]),
         const SizedBox(height: 12),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           ElevatedButton.icon(onPressed: () => _triggerAzan('التجربة'), style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F5132)), icon: const Icon(Icons.volume_up, color: Colors.white), label: const Text('تجربة الأذان', style: TextStyle(color: Colors.white))),
-          ElevatedButton.icon(onPressed: () => azanPlayer.stop(), style: ElevatedButton.styleFrom(backgroundColor: Colors.red), icon: const Icon(Icons.stop, color: Colors.white), label: const Text('إيقاف الصوت', style: TextStyle(color: Colors.white))),
+          ElevatedButton.icon(onPressed: _sendZikrNotification, style: ElevatedButton.styleFrom(backgroundColor: Colors.teal), icon: const Icon(Icons.notifications, color: Colors.white), label: const Text('تجربة ذكر', style: TextStyle(color: Colors.white))),
         ]),
       ]),
     ))));
@@ -103,7 +132,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screens = [const QuranIndexPage(), const TajweedMushafPage(), const AzkarPage(), const TasbihPage(), const PrayerPage()];
+    final screens = [const QuranIndexPage(), const TajweedMushafPage(), const AzkarPage(), const TasbihPage(), PrayerPage(onRefreshGps: _detectLocation)];
     return Scaffold(
       appBar: AppBar(title: const Text('مسلم - رفيقك اليومي', style: TextStyle(color: Colors.white)), backgroundColor: const Color(0xFF0F5132), centerTitle: true, actions: [IconButton(icon: const Icon(Icons.notifications_active, color: Colors.white), onPressed: _showSettings)]),
       body: screens[_idx],
@@ -159,45 +188,3 @@ class _QuranIndexPageState extends State<QuranIndexPage> {
         return ListTile(
           leading: CircleAvatar(backgroundColor: const Color(0xFF0F5132), child: Text('$s', style: const TextStyle(color: Colors.white))),
           title: Text('سورة ${quran.getSurahNameArabic(s)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          subtitle: Text('آياتها: ${quran.getVerseCount(s)} • للتلاوة والتفسير'),
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => Directionality(textDirection: TextDirection.rtl, child: SurahDetailPage(surah: s)))),
-        );
-      })),
-    ]);
-  }
-}
-
-class SurahDetailPage extends StatefulWidget {
-  final int surah;
-  const SurahDetailPage({super.key, required this.surah});
-  @override
-  State<SurahDetailPage> createState() => _SurahDetailPageState();
-}
-
-class _SurahDetailPageState extends State<SurahDetailPage> {
-  final AudioPlayer _player = AudioPlayer();
-  bool _playing = false;
-  String _reciter = 'ar.alafasy';
-  final _reciters = {'ar.alafasy': 'مشاري العفاسي', 'ar.husary': 'محمود الحصري', 'ar.minshawi': 'محمد المنشاوي'};
-
-  @override
-  void dispose() {
-    _player.dispose();
-    super.dispose();
-  }
-
-  Future<void> _toggleAudio() async {
-    if (_playing) {
-      await _player.pause();
-      setState(() => _playing = false);
-    } else {
-      final audioUri = Uri.https('cdn.islamic.network', '/quran/audio-surah/128/$_reciter/${widget.surah}.mp3').toString();
-      await _player.play(UrlSource(audioUri));
-      setState(() => _playing = true);
-    }
-  }
-
-  Future<void> _showTafsir(int verse) async {
-    showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
-    try {
-      final tafsirUri = Uri.https('api.alquran.cloud', '/v1/ayah/${widget.surah}:$verse/ar.muyassar');
