@@ -23,7 +23,7 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Create and Build App
+      - name: Build APK
         run: |
           flutter create temp_app
           cp custom_main.dart temp_app/lib/main.dart
