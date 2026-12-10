@@ -28,11 +28,11 @@ jobs:
           flutter create temp_app
           cp custom_main.dart temp_app/lib/main.dart
           cd temp_app
-          flutter pub add http just_audio adhan
+          flutter pub add quran just_audio adhan
           flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: muslim-app-apk
-          path: temp_app/build/app/
+          path: temp_app/build/app/outputs/flutter-apk/app-release.apk
