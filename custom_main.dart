@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:quran/quran.dart' as quran;
-import 'package:just_audio/just_audio.dart';
 import 'package:adhan/adhan.dart';
 
 void main() => runApp(const MuslimApp());
@@ -46,7 +45,6 @@ final List<String> reminders = [
   'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
   'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
 ];
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -99,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      const Text('مواقيت الصلاة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.teal)),
+                      const Text('مواقيت الصلاة (دبي)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.teal)),
                       const Divider(),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -166,7 +164,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _col(String n, String t) => Column(children: [Text(n, style: const TextStyle(fontWeight: FontWeight.bold)), Text(t, style: const TextStyle(fontSize: 12))]);
 }
-
 class QuranListScreen extends StatelessWidget {
   const QuranListScreen({super.key});
 
@@ -193,52 +190,25 @@ class QuranListScreen extends StatelessWidget {
   }
 }
 
-class SurahReadScreen extends StatefulWidget {
+class SurahReadScreen extends StatelessWidget {
   final int surahNum;
   const SurahReadScreen({super.key, required this.surahNum});
-  @override
-  State<SurahReadScreen> createState() => _SurahReadScreenState();
-}
-
-class _SurahReadScreenState extends State<SurahReadScreen> {
-  final AudioPlayer player = AudioPlayer();
-  bool playing = false;
-
-  Future<void> toggleAudio() async {
-    if (playing) {
-      await player.stop();
-      setState(() => playing = false);
-    } else {
-      await player.setUrl(quran.getAudioURLBySurah(widget.surahNum));
-      player.play();
-      setState(() => playing = true);
-    }
-  }
-
-  @override
-  void dispose() {
-    player.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    int count = quran.getVerseCount(widget.surahNum);
+    int count = quran.getVerseCount(surahNum);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(quran.getSurahNameArabic(widget.surahNum)),
+          title: Text(quran.getSurahNameArabic(surahNum)),
           backgroundColor: Colors.teal.shade700,
           foregroundColor: Colors.white,
-          actions: [
-            IconButton(icon: Icon(playing ? Icons.stop : Icons.play_arrow), onPressed: toggleAudio),
-          ],
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Text(
-            List.generate(count, (i) => '${quran.getVerse(widget.surahNum, i + 1)} ﴿${i + 1}﴾').join(' '),
+            List.generate(count, (i) => '${quran.getVerse(surahNum, i + 1)} ﴿${i + 1}﴾').join(' '),
             textAlign: TextAlign.justify,
             style: const TextStyle(fontSize: 23, height: 2.0),
           ),
@@ -268,3 +238,33 @@ class _AzkarScreenState extends State<AzkarScreen> {
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text(widget.title), backgroundColor: Colors.teal.shade700, foregroundColor: Colors.white),
+        body: ListView.builder(
+          padding: const EdgeInsets.all(12),
+          itemCount: widget.list.length,
+          itemBuilder: (c, i) => Card(
+            child: InkWell(
+              onTap: () {
+                if (counts[i] > 0) setState(() => counts[i]--);
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Text(widget.list[i]['t'], style: const TextStyle(fontSize: 18, height: 1.6), textAlign: TextAlign.center),
+                    const SizedBox(height: 10),
+                    Chip(
+                      backgroundColor: counts[i] == 0 ? Colors.grey : Colors.teal,
+                      label: Text(counts[i] == 0 ? 'تم بحمد الله ✓' : 'التكرار: ${counts[i]}', style: const TextStyle(color: Colors.white)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
