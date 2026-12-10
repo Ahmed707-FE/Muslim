@@ -87,17 +87,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> loadPrayers() async {
     final coords = Coordinates(25.2048, 55.2708);
     final params = CalculationMethod.dubai.getParameters()..madhab = Madhab.shafi;
-    setState(() {
-      prayerTimes = PrayerTimes.today(coords, params);
-    });
+    setState(() => prayerTimes = PrayerTimes.today(coords, params));
     try {
       final res = await http.get(Uri.parse('http://ip-api.com'));
       if (res.statusCode == 200) {
         final d = json.decode(res.body);
-        final liveCoords = Coordinates(d['lat'], d['lon']);
         setState(() {
           city = d['city'] ?? 'موقعك';
-          prayerTimes = PrayerTimes.today(liveCoords, params);
+          prayerTimes = PrayerTimes.today(Coordinates(d['lat'], d['lon']), params);
         });
       }
     } catch (_) {}
@@ -152,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Icon(Icons.menu_book, color: Colors.white, size: 36),
                       SizedBox(width: 16),
-                      Expanded(child: Text('القرآن الكريم المجود (قراءة واستماع)', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold))),
+                      Expanded(child: Text('القرآن الكريم (قراءة واستماع)', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold))),
                       Icon(Icons.arrow_forward_ios, color: Colors.white),
                     ],
                   ),
@@ -201,7 +198,7 @@ class QuranScreen extends StatefulWidget {
 }
 
 class _QuranScreenState extends State<QuranScreen> {
-  List surahs = [];
+  List surahs = List.empty();
   bool loading = true;
 
   @override
@@ -247,7 +244,7 @@ class SurahScreen extends StatefulWidget {
 }
 
 class _SurahScreenState extends State<SurahScreen> {
-  List ayahs = [];
+  List ayahs = List.empty();
   bool loading = true;
   final AudioPlayer player = AudioPlayer();
   String reciter = 'ar.alafasy';
@@ -264,7 +261,8 @@ class _SurahScreenState extends State<SurahScreen> {
   @override
   void initState() {
     super.initState();
-    http.get(Uri.parse('https://alquran.cloud{widget.num}/quran-tajweed')).then((res) {
+    final url = 'https://alquran.cloud{widget.num}/quran-uthmani';
+    http.get(Uri.parse(url)).then((res) {
       if (res.statusCode == 200) {
         setState(() {
           ayahs = json.decode(res.body)['data']['ayahs'];
