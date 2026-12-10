@@ -6,13 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:adhan/adhan.dart';
 
-void main() {
-  runApp(const MuslimApp());
-}
+void main() => runApp(const MuslimApp());
 
 class MuslimApp extends StatelessWidget {
   const MuslimApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -24,58 +21,41 @@ class MuslimApp extends StatelessWidget {
   }
 }
 
-// ================= بيانات الأذكار =================
-class ZekrModel {
+class Zekr {
   final String text;
   final int count;
-  final String reward;
-  ZekrModel({required this.text, required this.count, this.reward = ''});
+  Zekr(this.text, this.count);
 }
 
-final Map<String, List<ZekrModel>> allAzkar = {
+final Map<String, List<Zekr>> azkarData = {
   'أذكار الصباح': [
-    ZekrModel(
-      text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
-      count: 1,
-    ),
-    ZekrModel(
-      text: 'اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ',
-      count: 1,
-      reward: 'سيد الاستغفار: من قالها موقناً بها فمات من يومه دخل الجنة',
-    ),
-    ZekrModel(text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', count: 100, reward: 'حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ'),
+    Zekr('أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ', 1),
+    Zekr('اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ', 1),
+    Zekr('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 100),
   ],
   'أذكار المساء': [
-    ZekrModel(
-      text: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
-      count: 1,
-    ),
-    ZekrModel(
-      text: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
-      count: 3,
-      reward: 'لم يضره شيء في تلك الليلة',
-    ),
+    Zekr('أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ', 1),
+    Zekr('أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', 3),
   ],
   'أذكار بعد الصلاة': [
-    ZekrModel(text: 'أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً) اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ', count: 1),
-    ZekrModel(text: 'سُبْحَانَ اللَّهِ', count: 33),
-    ZekrModel(text: 'الْحَمْدُ لِلَّهِ', count: 33),
-    ZekrModel(text: 'اللَّهُ أَكْبَرُ', count: 33),
+    Zekr('أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً) اللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ', 1),
+    Zekr('سُبْحَانَ اللَّهِ', 33),
+    Zekr('الْحَمْدُ لِلَّهِ', 33),
+    Zekr('اللَّهُ أَكْبَرُ', 33),
   ],
   'أذكار قبل النوم': [
-    ZekrModel(text: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', count: 1),
-    ZekrModel(text: 'آية الكرسي: اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ...', count: 1, reward: 'لا يزال عليك من الله حافظ'),
+    Zekr('بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 1),
+    Zekr('آية الكرسي: اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ...', 1),
   ],
 };
 
-final List<String> reminderAzkar = [
+final List<String> shortAzkar = [
   'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
   'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
   'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
   'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
 ];
 
-// ================= الشاشة الرئيسية =================
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -84,66 +64,55 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   PrayerTimes? prayerTimes;
-  String cityName = 'جاري تحديد الموقع...';
-  bool isLoading = true;
-  Timer? _zekrTimer;
+  String city = 'جاري التحديد...';
+  bool loading = true;
+  Timer? timer;
 
   @override
   void initState() {
     super.initState();
-    fetchLocationAndPrayers();
-    // تنبيه ذكر تلقائي كل 30 دقيقة
-    _zekrTimer = Timer.periodic(const Duration(minutes: 30), (timer) {
+    loadPrayers();
+    timer = Timer.periodic(const Duration(minutes: 30), (_) {
       if (!mounted) return;
-      final zekr = reminderAzkar[Random().nextInt(reminderAzkar.length)];
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('فَذَكِّرْ: $zekr', textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 16)),
-          backgroundColor: Colors.teal.shade800,
-          duration: const Duration(seconds: 6),
-        ),
-      );
+      final z = shortAzkar[Random().nextInt(shortAzkar.length)];
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('فَذَكِّرْ: $z', textDirection: TextDirection.rtl)));
     });
   }
 
   @override
   void dispose() {
-    _zekrTimer?.cancel();
+    timer?.cancel();
     super.dispose();
   }
 
-  Future<void> fetchLocationAndPrayers() async {
+  Future<void> loadPrayers() async {
     try {
       final res = await http.get(Uri.parse('http://ip-api.com'));
       if (res.statusCode == 200) {
-        final data = json.decode(res.body);
-        final coords = Coordinates(data['lat'], data['lon']);
-        final params = CalculationMethod.egyptian.getParameters();
-        params.madhab = Madhab.shafi;
+        final d = json.decode(res.body);
+        final coords = Coordinates(d['lat'], d['lon']);
+        final params = CalculationMethod.dubai.getParameters()..madhab = Madhab.shafi;
         setState(() {
-          cityName = data['city'] ?? 'موقعك الحالي';
+          city = d['city'] ?? 'موقعك الحالي';
           prayerTimes = PrayerTimes.today(coords, params);
-          isLoading = false;
+          loading = false;
         });
         return;
       }
     } catch (_) {}
-    // إحداثيات افتراضية (مكة المكرمة) في حال عدم توفر الإنترنت
-    final coords = Coordinates(21.4225, 39.8262);
-    final params = CalculationMethod.umm_al_qura.getParameters();
+    final coords = Coordinates(25.2048, 55.2708);
+    final params = CalculationMethod.dubai.getParameters();
     setState(() {
-      cityName = 'مكة المكرمة';
+      city = 'دبي';
       prayerTimes = PrayerTimes.today(coords, params);
-      isLoading = false;
+      loading = false;
     });
   }
 
-  String formatTime(DateTime? time) {
-    if (time == null) return '--:--';
-    int hour = time.hour > 12 ? time.hour - 12 : (time.hour == 0 ? 12 : time.hour);
-    String period = time.hour >= 12 ? 'م' : 'ص';
-    String minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute $period';
+  String fmt(DateTime? t) {
+    if (t == null) return '--:--';
+    int h = t.hour > 12 ? t.hour - 12 : (t.hour == 0 ? 12 : t.hour);
+    return '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour >= 12 ? 'م' : 'ص'}';
   }
 
   @override
@@ -151,37 +120,30 @@ class _HomeScreenState extends State<HomeScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('تطبيق المسلم'),
-          centerTitle: true,
-          backgroundColor: Colors.teal.shade700,
-          foregroundColor: Colors.white,
-        ),
+        appBar: AppBar(title: const Text('تطبيق المسلم'), centerTitle: true, backgroundColor: Colors.teal.shade700, foregroundColor: Colors.white),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Card(
-                elevation: 4,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 color: Colors.teal.shade50,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      Text('مواقيت الصلاة ($cityName)', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.teal)),
+                      Text('مواقيت الصلاة ($city)', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.teal)),
                       const Divider(),
-                      isLoading
+                      loading
                           ? const CircularProgressIndicator()
                           : Row(
                               mainAxisAlignment: MainAxisAlignment.spaceAround,
                               children: [
-                                _prayerCol('الفجر', formatTime(prayerTimes?.fajr)),
-                                _prayerCol('الظهر', formatTime(prayerTimes?.dhuhr)),
-                                _prayerCol('العصر', formatTime(prayerTimes?.asr)),
-                                _prayerCol('المغرب', formatTime(prayerTimes?.maghrib)),
-                                _prayerCol('العشاء', formatTime(prayerTimes?.isha)),
+                                _col('الفجر', fmt(prayerTimes?.fajr)),
+                                _col('الظهر', fmt(prayerTimes?.dhuhr)),
+                                _col('العصر', fmt(prayerTimes?.asr)),
+                                _col('المغرب', fmt(prayerTimes?.maghrib)),
+                                _col('العشاء', fmt(prayerTimes?.isha)),
                               ],
                             ),
                     ],
@@ -196,25 +158,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(color: Colors.teal.shade700, borderRadius: BorderRadius.circular(16)),
                   child: const Row(
                     children: [
-                      Icon(Icons.menu_book_rounded, color: Colors.white, size: 40),
+                      Icon(Icons.menu_book, color: Colors.white, size: 36),
                       SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('القرآن الكريم المجود', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                            SizedBox(height: 4),
-                            Text('قراءة بألوان التجويد واستماع للقراء', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                          ],
-                        ),
-                      ),
+                      Expanded(child: Text('القرآن الكريم المجود (قراءة واستماع)', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold))),
                       Icon(Icons.arrow_forward_ios, color: Colors.white),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 20),
-              const Text('حصن المسلم والأذكار', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text('الأذكار وحصن المسلم', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 10),
               GridView.count(
                 shrinkWrap: true,
@@ -222,22 +175,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisCount: 2,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 1.5,
-                children: allAzkar.keys.map((category) {
+                childAspectRatio: 1.6,
+                children: azkarData.keys.map((k) {
                   return InkWell(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => AzkarListScreen(categoryName: category, azkarList: allAzkar[category]!)),
-                    ),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AzkarScreen(title: k, list: azkarData[k]!))),
                     child: Card(
-                      elevation: 3,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.spa, color: Colors.teal, size: 30),
-                          const SizedBox(height: 8),
-                          Text(category, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                          const Icon(Icons.spa, color: Colors.teal),
+                          const SizedBox(height: 6),
+                          Text(k, style: const TextStyle(fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ),
@@ -251,6 +199,76 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _prayerCol(String name, String time) {
-    return Column(
-      children: [
+  Widget _col(String n, String t) => Column(children: [Text(n, style: const TextStyle(fontWeight: FontWeight.bold)), Text(t, style: const TextStyle(fontSize: 12))]);
+}
+
+class QuranScreen extends StatefulWidget {
+  const QuranScreen({super.key});
+  @override
+  State<QuranScreen> createState() => _QuranScreenState();
+}
+
+class _QuranScreenState extends State<QuranScreen> {
+  List surahs = [];
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    http.get(Uri.parse('https://alquran.cloud')).then((res) {
+      if (res.statusCode == 200) {
+        setState(() {
+          surahs = json.decode(res.body)['data'];
+          loading = false;
+        });
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('سور القرآن الكريم'), backgroundColor: Colors.teal.shade700, foregroundColor: Colors.white),
+        body: loading
+            ? const Center(child: CircularProgressIndicator())
+            : ListView.builder(
+                itemCount: surahs.length,
+                itemBuilder: (c, i) => ListTile(
+                  leading: CircleAvatar(backgroundColor: Colors.teal, child: Text('${surahs[i]['number']}', style: const TextStyle(color: Colors.white))),
+                  title: Text(surahs[i]['name'], style: const TextStyle(fontWeight: FontWeight.bold)),
+                  onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => SurahScreen(num: surahs[i]['number'], name: surahs[i]['name']))),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class SurahScreen extends StatefulWidget {
+  final int num;
+  final String name;
+  const SurahScreen({super.key, required this.num, required this.name});
+  @override
+  State<SurahScreen> createState() => _SurahScreenState();
+}
+
+class _SurahScreenState extends State<SurahScreen> {
+  List ayahs = [];
+  bool loading = true;
+  final AudioPlayer player = AudioPlayer();
+  String reciter = 'ar.alafasy';
+  bool playing = false;
+
+  final Map<String, String> reciters = {
+    'العفاسي': 'ar.alafasy',
+    'السديس': 'ar.abdurrahmaansudais',
+    'الحصري': 'ar.husary',
+    'المنشاوي': 'ar.minshawi',
+    'المعيقلي': 'ar.mahermuaiqly',
+  };
+
+  @override
+  void initState() {
+    super.initState();
