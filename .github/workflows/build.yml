@@ -22,16 +22,20 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Build Flutter App
+      - name: Build Full Muslim App
         run: |
           flutter create --org com.ahmed707.muslim --project-name muslim_app /tmp/muslim_app
-          cp custom_main.dart /tmp/muslim_app/lib/main.dart
           cd /tmp/muslim_app
+          flutter pub add quran adhan
+          cp "$GITHUB_WORKSPACE/custom_main.dart" lib/main.dart
           flutter pub get
           flutter build apk --release
+          flutter build appbundle --release
 
-      - name: Upload APK
+      - name: Upload APK and Store Bundle
         uses: actions/upload-artifact@v4
         with:
-          name: Muslim-App-APK
-          path: /tmp/muslim_app/build/app/outputs/flutter-apk/app-release.apk
+          name: Muslim-App-Release
+          path: |
+            /tmp/muslim_app/build/app/outputs/flutter-apk/app-release.apk
+            /tmp/muslim_app/build/app/outputs/bundle/release/app-release.aab
