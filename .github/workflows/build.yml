@@ -19,6 +19,7 @@ jobs:
           channel: 'stable'
       - run: |
           flutter create app
+          cp custom_main.dart app/lib/main.dart
           cd app
           flutter pub add quran adhan
           sed -i 's/MyApp/MuslimApp/g' test/widget_test.dart
