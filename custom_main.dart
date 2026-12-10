@@ -44,6 +44,7 @@ class _TajweedMushafPageState extends State<TajweedMushafPage> {
   @override
   Widget build(BuildContext context) {
     final pStr = _page.toString().padLeft(3, '0');
+    final imgUrl = 'https://mp3quran.net';
     return Column(children: [
       Container(
         color: Colors.green.shade50,
@@ -58,7 +59,7 @@ class _TajweedMushafPageState extends State<TajweedMushafPage> {
         child: InteractiveViewer(
           child: Center(
             child: Image.network(
-              'https://mp3quran.net',
+              imgUrl,
               loadingBuilder: (c, child, p) => p == null ? child : const CircularProgressIndicator(),
               errorBuilder: (c, e, s) => const Text('يرجى الاتصال بالإنترنت لعرض صفحة التجويد'),
             ),
@@ -129,6 +130,7 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
     showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
     try {
       final res = await http.get(Uri.parse('https://alquran.cloud{widget.surah}:$verse/ar.muyassar'));
+      if (!mounted) return;
       Navigator.pop(context);
       final text = jsonDecode(res.body)['data']['text'];
       showModalBottomSheet(context: context, builder: (_) => Directionality(textDirection: TextDirection.rtl, child: Padding(
@@ -140,7 +142,7 @@ class _SurahDetailPageState extends State<SurahDetailPage> {
         ])),
       )));
     } catch (_) {
-      Navigator.pop(context);
+      if (mounted) Navigator.pop(context);
     }
   }
 
