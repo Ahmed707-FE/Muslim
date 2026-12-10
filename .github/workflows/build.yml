@@ -23,13 +23,12 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Initialize Flutter Project
+      - name: Create and Build App
         run: |
           flutter create temp_app
           cp custom_main.dart temp_app/lib/main.dart
-          cp pubspec.yaml temp_app/pubspec.yaml
           cd temp_app
-          flutter pub get
+          flutter pub add http just_audio adhan geolocator flutter_local_notifications timezone workmanager
           flutter build apk --release
 
       - name: Upload APK
