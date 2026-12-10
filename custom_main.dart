@@ -1,10 +1,142 @@
+import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:just_audio/just_audio.dart';
 import 'package:adhan/adhan.dart';
-import 'package:intl/intl.dart' as intl; // أضف مكتبة intl في pubspec.yaml لتنسيق الوقت
-import 'quran_screen.dart';
-import 'azkar_data.dart';
-import 'notification_service.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
+import 'package:workmanager/workmanager.dart';
 
+// ================= 1. بيانات الأذكار =================
+class ZekrModel {
+  final String text;
+  final int count;
+  final String reward;
+  ZekrModel({required this.text, required this.count, this.reward = ''});
+}
+
+final Map<String, List<ZekrModel>> allAzkar = {
+  'أذكار الصباح': [
+    ZekrModel(
+      text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+      count: 1,
+    ),
+    ZekrModel(
+      text: 'اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ',
+      count: 1,
+      reward: 'سيد الاستغفار: من قالها موقناً بها فمات من يومه دخل الجنة',
+    ),
+    ZekrModel(text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', count: 100, reward: 'حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ'),
+  ],
+  'أذكار المساء': [
+    ZekrModel(
+      text: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+      count: 1,
+    ),
+    ZekrModel(
+      text: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
+      count: 3,
+      reward: 'لم يضره شيء في تلك الليلة',
+    ),
+  ],
+  'أذكار بعد الصلاة': [
+    ZekrModel(text: 'أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً) اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ', count: 1),
+    ZekrModel(text: 'سُبْحَانَ اللَّهِ', count: 33),
+    ZekrModel(text: 'الْحَمْدُ لِلَّهِ', count: 33),
+    ZekrModel(text: 'اللَّهُ أَكْبَرُ', count: 33),
+  ],
+  'أذكار قبل النوم': [
+    ZekrModel(text: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', count: 1),
+    ZekrModel(text: 'آية الكرسي: اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ...', count: 1, reward: 'لا يزال عليك من الله حافظ'),
+  ],
+};
+
+final List<String> shortAzkarNotifications = [
+  'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
+  'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
+  'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
+  'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+];
+
+// ================= 2. خدمة الإشعارات والأذان =================
+const String azkarTaskName = "periodicAzkarTask";
+
+@pragma('vm:entry-point')
+void callbackDispatcher() {
+  Workmanager().executeTask((task, inputData) async {
+    if (task == azkarTaskName) {
+      final randomZekr = shortAzkarNotifications[Random().nextInt(shortAzkarNotifications.length)];
+      await NotificationService.showInstantNotification('فَذَكِّرْ', randomZekr);
+    }
+    return Future.value(true);
+  });
+}
+
+class NotificationService {
+  static final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
+
+  static Future<void> init() async {
+    tz.initializeTimeZones();
+    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const InitializationSettings settings = InitializationSettings(android: androidSettings);
+    await _notifications.initialize(settings);
+
+    await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
+    await Workmanager().registerPeriodicTask("1", azkarTaskName, frequency: const Duration(minutes: 30));
+  }
+
+  static Future<void> showInstantNotification(String title, String body) async {
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      'azkar_channel', 'إشعارات الأذكار',
+      importance: Importance.high, priority: Priority.high,
+    );
+    await _notifications.show(Random().nextInt(1000), title, body, const NotificationDetails(android: androidDetails));
+  }
+
+  static Future<PrayerTimes?> setupPrayerTimesWithGPS() async {
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) return null;
+    }
+
+    Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+    final myCoordinates = Coordinates(position.latitude, position.longitude);
+    final params = CalculationMethod.dubai.getParameters();
+    params.madhab = Madhab.shafi;
+
+    final prayerTimes = PrayerTimes.today(myCoordinates, params);
+
+    _scheduleAdhan(1, 'صلاة الفجر', prayerTimes.fajr);
+    _scheduleAdhan(2, 'صلاة الظهر', prayerTimes.dhuhr);
+    _scheduleAdhan(3, 'صلاة العصر', prayerTimes.asr);
+    _scheduleAdhan(4, 'صلاة المغرب', prayerTimes.maghrib);
+    _scheduleAdhan(5, 'صلاة العشاء', prayerTimes.isha);
+
+    return prayerTimes;
+  }
+
+  static Future<void> _scheduleAdhan(int id, String prayerName, DateTime time) async {
+    if (time.isBefore(DateTime.now())) return;
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      'adhan_channel', 'تنبيهات الأذان',
+      importance: Importance.max, priority: Priority.high, playSound: true,
+    );
+
+    await _notifications.zonedSchedule(
+      id, 'حان الآن موعد $prayerName', 'حي على الصلاة.. حي على الفلاح',
+      tz.TZDateTime.from(time, tz.local),
+      const NotificationDetails(android: androidDetails),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+    );
+  }
+}
+
+// ================= 3. تشغيل التطبيق والصفحة الرئيسية =================
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService.init();
@@ -19,10 +151,7 @@ class MuslimApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'تطبيق المسلم',
-      theme: ThemeData(
-        primarySwatch: Colors.teal,
-        fontFamily: 'Arial', // يمكنك تغيير الخط لخط عربي مثل Cairo
-      ),
+      theme: ThemeData(primarySwatch: Colors.teal),
       home: const HomeScreen(),
     );
   }
@@ -30,7 +159,6 @@ class MuslimApp extends StatelessWidget {
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -55,7 +183,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String formatTime(DateTime? time) {
     if (time == null) return '--:--';
-    return intl.DateFormat('hh:mm a').format(time);
+    int hour = time.hour > 12 ? time.hour - 12 : (time.hour == 0 ? 12 : time.hour);
+    String period = time.hour >= 12 ? 'م' : 'ص';
+    String minute = time.minute.toString().padLeft(2, '0');
+    return '$hour:$minute $period';
   }
 
   @override
@@ -74,7 +205,6 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // بطاقة مواقيت الصلاة بالـ GPS
               Card(
                 elevation: 4,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -83,16 +213,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      const Text(
-                        'مواقيت الصلاة حسب موقعك الحالي',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.teal),
-                      ),
+                      const Text('مواقيت الصلاة حسب موقعك', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.teal)),
                       const Divider(),
                       isLoadingLocation
-                          ? const Padding(
-                              padding: EdgeInsets.all(16.0),
-                              child: CircularProgressIndicator(),
-                            )
+                          ? const Padding(padding: EdgeInsets.all(16.0), child: CircularProgressIndicator())
                           : prayerTimes == null
                               ? TextButton.icon(
                                   onPressed: loadPrayerTimes,
@@ -114,156 +238,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // زر المصحف الكريم
-              _menuCard(
-                title: 'القرآن الكريم المجود',
-                subtitle: 'قراءة بألوان التجويد واستماع لأشهر القراء',
-                icon: Icons.menu_book_rounded,
-                color: Colors.teal.shade700,
+              InkWell(
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuranScreen())),
-              ),
-              const SizedBox(height: 12),
-
-              // أقسام الأذكار
-              const Text('حصن المسلم والأذكار', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 10),
-              GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 1.5,
-                children: allAzkar.keys.map((category) {
-                  return InkWell(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => AzkarListScreen(categoryName: category, azkarList: allAzkar[category]!),
-                      ),
-                    ),
-                    child: Card(
-                      elevation: 3,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.spa, color: Colors.teal, size: 30),
-                          const SizedBox(height: 8),
-                          Text(category, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _prayerColumn(String name, String time) {
-    return Column(
-      children: [
-        Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-        const SizedBox(height: 4),
-        Text(time, style: TextStyle(color: Colors.teal.shade900, fontSize: 12, fontWeight: FontWeight.w600)),
-      ],
-    );
-  }
-
-  Widget _menuCard({required String title, required String subtitle, required IconData icon, required Color color, required VoidCallback onTap}) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.white, size: 40),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 13)),
-                ],
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios, color: Colors.white),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// شاشة عرض الأذكار مع عداد التسبيح التفاعلي
-class AzkarListScreen extends StatefulWidget {
-  final String categoryName;
-  final List<ZekrModel> azkarList;
-
-  const AzkarListScreen({super.key, required this.categoryName, required this.azkarList});
-
-  @override
-  State<AzkarListScreen> createState() => _AzkarListScreenState();
-}
-
-class _AzkarListScreenState extends State<AzkarListScreen> {
-  late List<int> remainingCounts;
-
-  @override
-  void initState() {
-    super.initState();
-    remainingCounts = widget.azkarList.map((z) => z.count).toList();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: Text(widget.categoryName), backgroundColor: Colors.teal.shade700, foregroundColor: Colors.white),
-        body: ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: widget.azkarList.length,
-          itemBuilder: (context, index) {
-            final zekr = widget.azkarList[index];
-            final count = remainingCounts[index];
-
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              child: InkWell(
-                onTap: () {
-                  if (count > 0) {
-                    setState(() => remainingCounts[index]--);
-                  }
-                },
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(zekr.text, style: const TextStyle(fontSize: 18, height: 1.6)),
-                      if (zekr.reward.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(zekr.reward, style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
-                      ],
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        decoration: BoxDecoration(
-                          color: count == 0 ? Colors.grey : Colors.teal,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
