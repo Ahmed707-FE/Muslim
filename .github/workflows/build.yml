@@ -25,10 +25,12 @@ jobs:
       - name: Build Full Muslim App
         run: |
           SRC_FILE="$(pwd)/custom_main.dart"
+          AZKAR_FILE="$(pwd)/azkar_data.dart"
           flutter create --org com.ahmed707.muslim --project-name muslim_app /tmp/muslim_app
           cd /tmp/muslim_app
           rm -f lib/main.dart
           cp "$SRC_FILE" lib/main.dart
+          cp "$AZKAR_FILE" lib/azkar_data.dart
           flutter pub add quran adhan
           flutter pub get
           flutter build apk --release
@@ -37,7 +39,7 @@ jobs:
       - name: Upload APK and Store Bundle
         uses: actions/upload-artifact@v4
         with:
-          name: Muslim-App-V2
+          name: Muslim-App-V3
           path: |
             /tmp/muslim_app/build/app/outputs/flutter-apk/app-release.apk
             /tmp/muslim_app/build/app/outputs/bundle/release/app-release.aab
