@@ -1,270 +1,296 @@
-import 'dart:async';
-import 'dart:math';
+import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:quran/quran.dart' as quran;
-import 'package:adhan/adhan.dart';
+import 'package:http/http.dart' as http;
+import 'package:just_audio/just_audio.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 
-void main() => runApp(const MuslimApp());
+void main() {
+  runApp(const MuslimApp());
+}
 
 class MuslimApp extends StatelessWidget {
   const MuslimApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'تطبيق المسلم',
-      theme: ThemeData(primarySwatch: Colors.teal),
-      home: const HomeScreen(),
-    );
-  }
-}
-
-final Map<String, List<Map<String, dynamic>>> azkar = {
-  'أذكار الصباح': [
-    {'t': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ', 'c': 1},
-    {'t': 'اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ', 'c': 1},
-    {'t': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 'c': 100},
-  ],
-  'أذكار المساء': [
-    {'t': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ', 'c': 1},
-    {'t': 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', 'c': 3},
-  ],
-  'أذكار بعد الصلاة': [
-    {'t': 'أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً) اللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ', 'c': 1},
-    {'t': 'سُبْحَانَ اللَّهِ (33) - الْحَمْدُ لِلَّهِ (33) - اللَّهُ أَكْبَرُ (33)', 'c': 1},
-  ],
-  'أذكار قبل النوم': [
-    {'t': 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 'c': 1},
-    {'t': 'آية الكرسي: اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ...', 'c': 1},
-  ],
-};
-
-final List<String> reminders = [
-  'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
-  'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
-  'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
-  'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
-];
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  late PrayerTimes prayerTimes;
-  Timer? timer;
-
-  @override
-  void initState() {
-    super.initState();
-    final coords = Coordinates(25.2048, 55.2708);
-    final params = CalculationMethod.dubai.getParameters()..madhab = Madhab.shafi;
-    prayerTimes = PrayerTimes.today(coords, params);
-
-    timer = Timer.periodic(const Duration(minutes: 30), (_) {
-      if (!mounted) return;
-      final z = reminders[Random().nextInt(reminders.length)];
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('فَذَكِّرْ: $z', textDirection: TextDirection.rtl)));
-    });
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    super.dispose();
-  }
-
-  String fmt(DateTime t) {
-    int h = t.hour > 12 ? t.hour - 12 : (t.hour == 0 ? 12 : t.hour);
-    return '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour >= 12 ? 'م' : 'ص'}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('تطبيق المسلم'), centerTitle: true, backgroundColor: Colors.teal.shade700, foregroundColor: Colors.white),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Card(
-                color: Colors.teal.shade50,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      const Text('مواقيت الصلاة (دبي)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.teal)),
-                      const Divider(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _col('الفجر', fmt(prayerTimes.fajr)),
-                          _col('الظهر', fmt(prayerTimes.dhuhr)),
-                          _col('العصر', fmt(prayerTimes.asr)),
-                          _col('المغرب', fmt(prayerTimes.maghrib)),
-                          _col('العشاء', fmt(prayerTimes.isha)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              InkWell(
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuranListScreen())),
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(color: Colors.teal.shade700, borderRadius: BorderRadius.circular(16)),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.menu_book, color: Colors.white, size: 36),
-                      SizedBox(width: 16),
-                      Expanded(child: Text('القرآن الكريم كاملاً (قراءة واستماع)', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold))),
-                      Icon(Icons.arrow_forward_ios, color: Colors.white),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text('الأذكار وحصن المسلم', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 10),
-              GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 1.6,
-                children: azkar.keys.map((k) {
-                  return InkWell(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AzkarScreen(title: k, list: azkar[k]!))),
-                    child: Card(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.spa, color: Colors.teal),
-                          const SizedBox(height: 6),
-                          Text(k, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _col(String n, String t) => Column(children: [Text(n, style: const TextStyle(fontWeight: FontWeight.bold)), Text(t, style: const TextStyle(fontSize: 12))]);
-}
-class QuranListScreen extends StatelessWidget {
-  const QuranListScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('سور القرآن الكريم'), backgroundColor: Colors.teal.shade700, foregroundColor: Colors.white),
-        body: ListView.builder(
-          itemCount: 114,
-          itemBuilder: (c, i) {
-            int surahNum = i + 1;
-            return ListTile(
-              leading: CircleAvatar(backgroundColor: Colors.teal, child: Text('$surahNum', style: const TextStyle(color: Colors.white))),
-              title: Text(quran.getSurahNameArabic(surahNum), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-              subtitle: Text('عدد الآيات: ${quran.getVerseCount(surahNum)}'),
-              onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => SurahReadScreen(surahNum: surahNum))),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class SurahReadScreen extends StatelessWidget {
-  final int surahNum;
-  const SurahReadScreen({super.key, required this.surahNum});
-
-  @override
-  Widget build(BuildContext context) {
-    int count = quran.getVerseCount(surahNum);
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(quran.getSurahNameArabic(surahNum)),
-          backgroundColor: Colors.teal.shade700,
+      theme: ThemeData(
+        primarySwatch: Colors.teal,
+        scaffoldBackgroundColor: const Color(0xFFF5F7F6),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF00695C),
           foregroundColor: Colors.white,
+          centerTitle: true,
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            List.generate(count, (i) => '${quran.getVerse(surahNum, i + 1)} ﴿${i + 1}﴾').join(' '),
-            textAlign: TextAlign.justify,
-            style: const TextStyle(fontSize: 23, height: 2.0),
-          ),
+      ),
+      home: const Directionality(
+        textDirection: TextDirection.rtl,
+        child: HomeScreen(),
+      ),
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('تطبيق المسلم الشامل')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: GridView.count(
+          crossAxisCount: 2,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+          children: [
+            _buildMenuCard(
+              context,
+              title: 'القرآن بالتجويد',
+              icon: Icons.menu_book,
+              color: Colors.teal,
+              page: const SurahListScreen(isAudioMode: false),
+            ),
+            _buildMenuCard(
+              context,
+              title: 'تلاوات المقرئين',
+              icon: Icons.headphones,
+              color: Colors.indigo,
+              page: const SurahListScreen(isAudioMode: true),
+            ),
+            _buildMenuCard(
+              context,
+              title: 'الأذكار الكاملة',
+              icon: Icons.favorite,
+              color: Colors.green.shade700,
+              page: const AdhkarCategoriesScreen(),
+            ),
+            _buildMenuCard(
+              context,
+              title: 'أصوات الأذان',
+              icon: Icons.mosque,
+              color: Colors.amber.shade800,
+              page: const AdhanSelectorScreen(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuCard(BuildContext context,
+      {required String title,
+      required IconData icon,
+      required Color color,
+      required Widget page}) {
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Directionality(textDirection: TextDirection.rtl, child: page),
+        ),
+      ),
+      child: Card(
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: color.withOpacity(0.15),
+              child: Icon(icon, size: 35, color: color),
+            ),
+            const SizedBox(height: 12),
+            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          ],
         ),
       ),
     );
   }
 }
 
-class AzkarScreen extends StatefulWidget {
-  final String title;
-  final List<Map<String, dynamic>> list;
-  const AzkarScreen({super.key, required this.title, required this.list});
+// ================= 1. قائمة السور =================
+class SurahListScreen extends StatefulWidget {
+  final bool isAudioMode;
+  const SurahListScreen({super.key, required this.isAudioMode});
+
   @override
-  State<AzkarScreen> createState() => _AzkarScreenState();
+  State<SurahListScreen> createState() => _SurahListScreenState();
 }
 
-class _AzkarScreenState extends State<AzkarScreen> {
-  late List<int> counts;
+class _SurahListScreenState extends State<SurahListScreen> {
+  List<dynamic> surahs = [];
+
   @override
   void initState() {
     super.initState();
-    counts = widget.list.map((e) => e['c'] as int).toList();
+    fetchSurahs();
+  }
+
+  Future<void> fetchSurahs() async {
+    final res = await http.get(Uri.parse('https://quran.com'));
+    if (res.statusCode == 200) {
+      setState(() {
+        surahs = json.decode(utf8.decode(res.bodyBytes))['chapters'];
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: Text(widget.title), backgroundColor: Colors.teal.shade700, foregroundColor: Colors.white),
-        body: ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: widget.list.length,
-          itemBuilder: (c, i) => Card(
-            child: InkWell(
-              onTap: () {
-                if (counts[i] > 0) setState(() => counts[i]--);
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.isAudioMode ? 'اختر السورة للاستماع' : 'المصحف المجود')),
+      body: surahs.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : ListView.separated(
+              itemCount: surahs.length,
+              separatorBuilder: (_, __) => const Divider(height: 1),
+              itemBuilder: (context, index) {
+                final s = surahs[index];
+                return ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: Colors.teal,
+                    child: Text('${s['id']}', style: const TextStyle(color: Colors.white)),
+                  ),
+                  title: Text('سورة ${s['name_arabic']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  subtitle: Text('عدد الآيات: ${s['verses_count']}'),
+                  trailing: Icon(widget.isAudioMode ? Icons.play_arrow : Icons.chrome_reader_mode),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: widget.isAudioMode
+                              ? RecitersScreen(surahNumber: s['id'], surahName: s['name_arabic'])
+                              : TajweedSurahScreen(surahNumber: s['id'], surahName: s['name_arabic']),
+                        ),
+                      ),
+                    );
+                  },
+                );
               },
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(widget.list[i]['t'], style: const TextStyle(fontSize: 18, height: 1.6), textAlign: TextAlign.center),
-                    const SizedBox(height: 10),
-                    Chip(
-                      backgroundColor: counts[i] == 0 ? Colors.grey : Colors.teal,
-                      label: Text(counts[i] == 0 ? 'تم بحمد الله ✓' : 'التكرار: ${counts[i]}', style: const TextStyle(color: Colors.white)),
-                    ),
-                  ],
-                ),
-              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }
+
+// ================= 2. شاشة القرآن بالتجويد الملون =================
+class TajweedSurahScreen extends StatefulWidget {
+  final int surahNumber;
+  final String surahName;
+  const TajweedSurahScreen({super.key, required this.surahNumber, required this.surahName});
+
+  @override
+  State<TajweedSurahScreen> createState() => _TajweedSurahScreenState();
+}
+
+class _TajweedSurahScreenState extends State<TajweedSurahScreen> {
+  List<dynamic> verses = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchTajweedSurah();
+  }
+
+  Future<void> fetchTajweedSurah() async {
+    final url = Uri.parse('https://quran.com{widget.surahNumber}');
+    final response = await http.get(url);
+    if (response.statusCode == 200) {
+      final data = json.decode(utf8.decode(response.bodyBytes));
+      setState(() {
+        verses = data['verses'];
+        isLoading = false;
+      });
+    }
+  }
+
+  String formatTajweedHtml(String rawHtml) {
+    return rawHtml
+        .replaceAll('class=ghunnah', 'style="color: #169200;"')
+        .replaceAll('class=ikhafa', 'style="color: #169200;"')
+        .replaceAll('class=idgham_ghunnah', 'style="color: #169200;"')
+        .replaceAll('class=qalaqah', 'style="color: #0091FF;"')
+        .replaceAll('class=madda_normal', 'style="color: #D50000;"')
+        .replaceAll('class=madda_permissible', 'style="color: #FF6D00;"')
+        .replaceAll('class=madda_necessary', 'style="color: #B71C1C;"')
+        .replaceAll('class=ham_wasl', 'style="color: #9E9E9E;"')
+        .replaceAll('class=laam_shamsiyah', 'style="color: #9E9E9E;"');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('سورة ${widget.surahName}')),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  color: Colors.teal.shade50,
+                  child: const Wrap(
+                    spacing: 12,
+                    children: [
+                      Text('● غنة/إخفاء', style: TextStyle(color: Color(0xFF169200), fontWeight: FontWeight.bold)),
+                      Text('● قلقلة', style: TextStyle(color: Color(0xFF0091FF), fontWeight: FontWeight.bold)),
+                      Text('● مدود', style: TextStyle(color: Color(0xFFD50000), fontWeight: FontWeight.bold)),
+                      Text('● لا يُنطق', style: TextStyle(color: Color(0xFF9E9E9E), fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: HtmlWidget(
+                      verses.map((v) => '${formatTajweedHtml(v['text_uthmani_tajweed'])} ﴿${v['verse_key'].split(':')[1]}﴾ ').join(' '),
+                      textStyle: const TextStyle(fontSize: 24, height: 2.2),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+// ================= 3. شاشة المقرئين والصوتيات =================
+class RecitersScreen extends StatefulWidget {
+  final int surahNumber;
+  final String surahName;
+  const RecitersScreen({super.key, required this.surahNumber, required this.surahName});
+
+  @override
+  State<RecitersScreen> createState() => _RecitersScreenState();
+}
+
+class _RecitersScreenState extends State<RecitersScreen> {
+  List<dynamic> reciters = [];
+  final AudioPlayer _player = AudioPlayer();
+  String? playingReciterName;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchReciters();
+  }
+
+  Future<void> fetchReciters() async {
+    final response = await http.get(Uri.parse('https://mp3quran.net'));
+    if (response.statusCode == 200) {
+      final data = json.decode(utf8.decode(response.bodyBytes));
+      setState(() {
+        reciters = data['reciters'];
+      });
+    }
+  }
+
+  Future<void> playSurah(String serverUrl, String name) async {
+    String formattedSurah = widget.surahNumber.toString().padLeft(3, '0');
+    String fullUrl = '$serverUrl$formattedSurah.mp3';
