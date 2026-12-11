@@ -5,16 +5,16 @@ import 'package:http/http.dart' as http;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+final FlutterLocalNotificationsPlugin notificationsPlugin =
     FlutterLocalNotificationsPlugin();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  const AndroidInitializationSettings initializationSettingsAndroid =
+  const AndroidInitializationSettings androidInit =
       AndroidInitializationSettings('@mipmap/ic_launcher');
-  const InitializationSettings initializationSettings =
-      InitializationSettings(android: initializationSettingsAndroid);
-  await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+  const InitializationSettings initSettings =
+      InitializationSettings(android: androidInit);
+  await notificationsPlugin.initialize(initSettings);
   runApp(const MuslimApp());
 }
 
@@ -69,7 +69,7 @@ class SadaqahSplashScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: Colors.white10,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: const Color(0xFFD4AF37), width: 1.5),
                 ),
@@ -206,8 +206,10 @@ class _QuranSectionScreenState extends State<QuranSectionScreen> {
   }
 
   Future<void> _fetchSurahs() async {
+    setState(() => _loading = true);
     try {
-      final res = await http.get(Uri.parse('https://alquran.cloud'));
+      final uri = Uri.https('api.alquran.cloud', '/v1/surah');
+      final res = await http.get(uri);
       if (res.statusCode == 200) {
         final data = json.decode(res.body);
         setState(() {
@@ -246,7 +248,10 @@ class _QuranSectionScreenState extends State<QuranSectionScreen> {
                     isExpanded: true,
                     value: _selectedReciter,
                     items: _reciters.entries.map((e) {
-                      return DropdownMenuItem(value: e.key, child: Text(e.value));
+                      return DropdownMenuItem<String>(
+                        value: e.key,
+                        child: Text(e.value),
+                      );
                     }).toList(),
                     onChanged: (val) {
                       if (val != null) setState(() => _selectedReciter = val);
