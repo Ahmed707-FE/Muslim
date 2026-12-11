@@ -124,7 +124,6 @@ class _TajweedState extends State<Tajweed> {
     );
   }
 }
-
 class Reciters extends StatefulWidget {
   final int id;
   final String name;
@@ -254,3 +253,59 @@ final data = {
     {'t': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.', 'c': 100},
   ],
   'أذكار بعد الصلاة': [
+    {'t': 'أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً) اللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ.', 'c': 1},
+    {'t': 'سُبْحَانَ اللَّهِ.', 'c': 33},
+    {'t': 'الْحَمْدُ لِلَّهِ.', 'c': 33},
+    {'t': 'اللَّهُ أَكْبَرُ.', 'c': 33},
+    {'t': 'قراءة آية الكرسي: اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ...', 'c': 1},
+  ],
+  'أذكار قبل النوم': [
+    {'t': 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.', 'c': 1},
+    {'t': 'قراءة الإخلاص والمعوذتين ثلاث مرات ومسح الجسد.', 'c': 3},
+    {'t': 'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.', 'c': 3},
+    {'t': 'سُبْحَانَ اللَّهِ (33)، الْحَمْدُ لِلَّهِ (33)، اللَّهُ أَكْبَرُ (34).', 'c': 1},
+  ],
+};
+
+class Adhan extends StatefulWidget {
+  const Adhan({super.key});
+  @override
+  State<Adhan> createState() => _AdhanState();
+}
+
+class _AdhanState extends State<Adhan> {
+  final p = AudioPlayer();
+  int sel = -1;
+  final m = [
+    {'n': 'أذان الحرم المكي - علي ملا', 'u': 'https://islamcan.com'},
+    {'n': 'أذان المسجد النبوي', 'u': 'https://islamcan.com'},
+    {'n': 'مشاري راشد العفاسي', 'u': 'https://islamcan.com'},
+    {'n': 'عبد الباسط عبد الصمد', 'u': 'https://islamcan.com'},
+    {'n': 'ناصر القطامي', 'u': 'https://islamcan.com'},
+  ];
+
+  @override
+  void dispose() {
+    p.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('أصوات الأذان'), backgroundColor: Colors.teal),
+      body: ListView.builder(
+        itemCount: m.length,
+        itemBuilder: (_, i) => ListTile(
+          leading: Icon(sel == i ? Icons.radio_button_checked : Icons.radio_button_off, color: Colors.teal),
+          title: Text(m[i]['n']!),
+          trailing: const Icon(Icons.volume_up, color: Colors.teal),
+          onTap: () {
+            setState(() => sel = i);
+            p.play(UrlSource(m[i]['u']!));
+          },
+        ),
+      ),
+    );
+  }
+}
