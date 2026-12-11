@@ -172,6 +172,15 @@ class _QuranTabState extends State<QuranTab> {
     'ar.shaatree': 'أبو بكر الشاطري'
   };
 
+  final List<int> surahStartPages = [
+    1, 2, 50, 77, 106, 128, 151, 177, 187, 208, 221, 235, 249, 255, 262, 267, 282, 293, 305, 312,
+    322, 332, 342, 350, 359, 367, 377, 385, 396, 404, 411, 415, 418, 428, 434, 440, 446, 453, 458, 467,
+    477, 483, 489, 496, 499, 502, 507, 511, 515, 518, 520, 523, 526, 528, 531, 534, 537, 542, 545, 549,
+    551, 553, 554, 556, 558, 560, 562, 564, 566, 568, 570, 572, 574, 575, 577, 578, 580, 582, 583, 585,
+    586, 587, 587, 589, 590, 591, 591, 592, 593, 594, 595, 595, 596, 596, 597, 597, 598, 598, 599, 599,
+    600, 600, 601, 601, 601, 602, 602, 602, 603, 603, 603, 604, 604, 604
+  ];
+
   @override
   void initState() { super.initState(); load(); }
 
@@ -183,7 +192,7 @@ class _QuranTabState extends State<QuranTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المصحف الشريف'), backgroundColor: const Color(0xFF0D5C46), foregroundColor: Colors.white),
+      appBar: AppBar(title: const Text('المصحف المجود الملون'), backgroundColor: const Color(0xFF0D5C46), foregroundColor: Colors.white),
       body: Column(
         children: [
           Container(
@@ -204,12 +213,13 @@ class _QuranTabState extends State<QuranTab> {
                     separatorBuilder: (c, i) => const Divider(height: 1),
                     itemBuilder: (c, i) {
                       final s = surahs[i];
+                      final startPage = surahStartPages[i];
                       return ListTile(
                         leading: CircleAvatar(backgroundColor: const Color(0xFF0D5C46), foregroundColor: Colors.white, child: Text('${s['number']}')),
                         title: Text(s['name'], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                        subtitle: Text('آياتها: ${s['numberOfAyahs']}'),
-                        trailing: const Icon(Icons.menu_book, color: Color(0xFF0D5C46)),
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (c) => Directionality(textDirection: TextDirection.rtl, child: MushafPageView(num: s['number'], name: s['name'], reciter: reciter)))),
+                        subtitle: Text('صفحة: $startPage | آياتها: ${s['numberOfAyahs']}'),
+                        trailing: const Icon(Icons.auto_stories, color: Color(0xFF0D5C46)),
+                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (c) => Directionality(textDirection: TextDirection.rtl, child: TajweedMushafViewer(initialPage: startPage, surahNum: s['number'], surahName: s['name'], reciter: reciter)))),
                       );
                     },
                   ),
@@ -220,154 +230,200 @@ class _QuranTabState extends State<QuranTab> {
   }
 }
 
-class MushafPageView extends StatefulWidget {
-  final int num;
-  final String name;
+class TajweedMushafViewer extends StatefulWidget {
+  final int initialPage;
+  final int surahNum;
+  final String surahName;
   final String reciter;
-  const MushafPageView({super.key, required this.num, required this.name, required this.reciter});
+  const TajweedMushafViewer({super.key, required this.initialPage, required this.surahNum, required this.surahName, required this.reciter});
   @override
-  State<MushafPageView> createState() => _MushafPageViewState();
+  State<TajweedMushafViewer> createState() => _TajweedMushafViewerState();
 }
 
-class _MushafPageViewState extends State<MushafPageView> {
-  List ayahs = [];
-  List audios = [];
+class _TajweedMushafViewerState extends State<TajweedMushafViewer> {
+  late PageController _pageController;
+  late int currentPage;
   final player = AudioPlayer();
-  int? playingIdx;
+  bool isPlaying = false;
+  List audios = [];
+  int audioIndex = 0;
 
   @override
-  void initState() { super.initState(); load(); }
+  void initState() {
+    super.initState();
+    currentPage = widget.initialPage;
+    _pageController = PageController(initialPage: widget.initialPage - 1);
+    loadAudio();
+  }
 
   @override
-  void dispose() { player.dispose(); super.dispose(); }
+  void dispose() {
+    player.dispose();
+    _pageController.dispose();
+    super.dispose();
+  }
 
-  Future<void> load() async {
-    final t = await http.get(Uri.https('api.alquran.cloud', '/v1/surah/${widget.num}/quran-uthmani'));
-    final a = await http.get(Uri.https('api.alquran.cloud', '/v1/surah/${widget.num}/${widget.reciter}'));
-    if (t.statusCode == 200 && a.statusCode == 200 && mounted) {
-      setState(() {
-        ayahs = json.decode(t.body)['data']['ayahs'];
-        audios = json.decode(a.body)['data']['ayahs'];
-      });
+  Future<void> loadAudio() async {
+    final res = await http.get(Uri.https('api.alquran.cloud', '/v1/surah/${widget.surahNum}/${widget.reciter}'));
+    if (res.statusCode == 200 && mounted) {
+      setState(() => audios = json.decode(res.body)['data']['ayahs']);
     }
   }
 
-  Future<void> playFrom(int i) async {
-    if (audios.isEmpty || i >= audios.length) {
-      if (mounted) setState(() => playingIdx = null);
+  Future<void> togglePlay() async {
+    if (isPlaying) {
+      await player.stop();
+      setState(() => isPlaying = false);
+    } else if (audios.isNotEmpty) {
+      setState(() => isPlaying = true);
+      playTrack(audioIndex);
+    }
+  }
+
+  Future<void> playTrack(int idx) async {
+    if (!isPlaying || idx >= audios.length) {
+      if (mounted) setState(() => isPlaying = false);
       return;
     }
-    setState(() => playingIdx = i);
-    await player.play(UrlSource(audios[i]['audio']));
+    audioIndex = idx;
+    await player.play(UrlSource(audios[idx]['audio']));
     player.onPlayerComplete.first.then((v) {
-      if (mounted && playingIdx != null) playFrom(i + 1);
+      if (mounted && isPlaying) playTrack(idx + 1);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFBE8),
+      backgroundColor: const Color(0xFFFDF8E4),
       appBar: AppBar(
-        title: Text(widget.name),
+        title: Text('${widget.surahName} (ص $currentPage)'),
         backgroundColor: const Color(0xFF0D5C46),
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            icon: Icon(playingIdx == null ? Icons.play_circle_fill : Icons.stop_circle),
-            onPressed: () {
-              if (playingIdx == null) { playFrom(0); }
-              else { player.stop(); setState(() => playingIdx = null); }
-            },
-          )
+            icon: Icon(isPlaying ? Icons.stop_circle : Icons.play_circle_fill, size: 30),
+            onPressed: togglePlay,
+          ),
         ],
       ),
-      body: ayahs.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(14),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFFDF5),
-                  border: Border.all(color: const Color(0xFF0D5C46), width: 2.5),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  children: [
-                    if (widget.num != 1 && widget.num != 9)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 12),
-                        child: Text('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0D5C46))),
-                      ),
-                    RichText(
-                      textAlign: TextAlign.justify,
-                      text: TextSpan(
-                        style: const TextStyle(fontSize: 23, height: 2.1, color: Colors.black87),
-                        children: [
-                          for (int i = 0; i < ayahs.length; i++) ...[
-                            TextSpan(
-                              text: ayahs[i]['text'].toString().replaceFirst('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ', ''),
-                              style: TextStyle(backgroundColor: playingIdx == i ? Colors.amber.shade200 : null),
-                            ),
-                            TextSpan(
-                              text: ' ﴿${ayahs[i]['numberInSurah']}﴾ ',
-                              style: const TextStyle(color: Color(0xFF0D5C46), fontWeight: FontWeight.bold),
-                            ),
-                          ]
-                        ],
+      body: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+            color: const Color(0xFFE8F3F0),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                Text('● غنة/إدغام', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 12)),
+                Text('● مدود', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12)),
+                Text('● قلقلة', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 12)),
+                Text('● تفخيم', style: TextStyle(color: Colors.indigo, fontWeight: FontWeight.bold, fontSize: 12)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: 604,
+              onPageChanged: (p) => setState(() => currentPage = p + 1),
+              itemBuilder: (context, index) {
+                final pageNum = (index + 1).toString().padLeft(3, '0');
+                final imgUrl = 'https://mp3quran.net';
+                return InteractiveViewer(
+                  minScale: 1.0,
+                  maxScale: 3.0,
+                  child: Container(
+                    margin: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: const Color(0xFF0D5C46), width: 3),
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(7),
+                      child: Image.network(
+                        imgUrl,
+                        fit: BoxFit.contain,
+                        loadingBuilder: (c, child, progress) => progress == null ? child : const Center(child: CircularProgressIndicator()),
+                        errorBuilder: (c, e, s) => const Center(child: Text('تأكد من الاتصال بالإنترنت لتحميل صفحة المصحف')),
                       ),
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            color: const Color(0xFF0D5C46),
+            child: const Center(
+              child: Text('اسحب لليمين أو اليسار لتقليب صفحات المصحف المجود', style: TextStyle(color: Colors.white, fontSize: 13)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
+
 class AdhkarTab extends StatelessWidget {
   const AdhkarTab({super.key});
 
   static final Map<String, List<Map<String, dynamic>>> data = {
     'أذكار الصباح كاملة': [
-      {'t': 'آية الكرسي: اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ...', 'c': 1},
-      {'t': 'قراءة سورة الإخلاص والمعوذتين (الفلق والناس) ثلاث مرات.', 'c': 3},
-      {'t': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', 'c': 1},
+      {'t': 'آية الكرسي: اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ.', 'c': 1},
+      {'t': 'قراءة سورة الإخلاص (قُلْ هُوَ اللَّهُ أَحَدٌ...) ثلاث مرات.', 'c': 3},
+      {'t': 'قراءة سورة الفلق (قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ...) ثلاث مرات.', 'c': 3},
+      {'t': 'قراءة سورة الناس (قُلْ أَعُوذُ بِرَبِّ النَّاسِ...) ثلاث مرات.', 'c': 3},
+      {'t': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ.', 'c': 1},
       {'t': 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.', 'c': 1},
-      {'t': 'اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لا يَغْفِرُ الذُّنُوبَ إِلا أَنْتَ.', 'c': 1},
-      {'t': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.', 'c': 3},
+      {'t': 'سيد الاستغفار: اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لا يَغْفِرُ الذُّنُوبَ إِلا أَنْتَ.', 'c': 1},
+      {'t': 'اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ.', 'c': 4},
+      {'t': 'اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ.', 'c': 1},
+      {'t': 'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.', 'c': 3},
+      {'t': 'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.', 'c': 7},
       {'t': 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', 'c': 3},
       {'t': 'رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلَامِ دِيناً، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيّاً.', 'c': 3},
       {'t': 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.', 'c': 1},
+      {'t': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.', 'c': 3},
       {'t': 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً.', 'c': 1},
+      {'t': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.', 'c': 100},
+      {'t': 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.', 'c': 100},
     ],
     'أذكار المساء كاملة': [
-      {'t': 'آية الكرسي وسورة الإخلاص والمعوذتين ثلاث مرات.', 'c': 3},
-      {'t': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', 'c': 1},
+      {'t': 'آية الكرسي وسورة الإخلاص والفلق والناس ثلاث مرات.', 'c': 3},
+      {'t': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا.', 'c': 1},
       {'t': 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.', 'c': 1},
+      {'t': 'سيد الاستغفار: اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لا يَغْفِرُ الذُّنُوبَ إِلا أَنْتَ.', 'c': 1},
       {'t': 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', 'c': 3},
+      {'t': 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', 'c': 3},
       {'t': 'حَسْبِيَ اللَّهُ لا إِلَـهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.', 'c': 7},
       {'t': 'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ.', 'c': 3},
+      {'t': 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.', 'c': 10},
     ],
-    'أذكار بعد الصلاة': [
+    'أذكار بعد الصلاة المفروضة': [
       {'t': 'أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً) اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ.', 'c': 1},
       {'t': 'لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ.', 'c': 1},
-      {'t': 'سُبْحَانَ اللَّهِ (33 مرة) - الْحَمْدُ لِلَّهِ (33 مرة) - اللَّهُ أَكْبَرُ (33 مرة).', 'c': 33},
-      {'t': 'قراءة آية الكرسي بعد كل صلاة مكتوبة.', 'c': 1},
+      {'t': 'سُبْحَانَ اللَّهِ (33) - الْحَمْدُ لِلَّهِ (33) - اللَّهُ أَكْبَرُ (33) وتمام المائة: لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', 'c': 1},
+      {'t': 'قراءة آية الكرسي والمعوذات بعد كل صلاة.', 'c': 1},
     ],
     'أذكار النوم والاستيقاظ': [
       {'t': 'بِاسْمِكَ رَبِّـي وَضَعْـتُ جَنْـبي، وَبِكَ أَرْفَعُـهُ، فَإِن أَمْسَـكْتَ نَفْسـي فارْحَـمْها، وَإِنْ أَرْسَلْتَـها فاحْفَظْـها بِمـا تَحْفَـظُ بِه عِبـادَكَ الصّـالِحـين.', 'c': 1},
       {'t': 'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.', 'c': 3},
       {'t': 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.', 'c': 1},
+      {'t': 'سُبْحَانَ اللَّهِ (33) - الْحَمْدُ لِلَّهِ (33) - اللَّهُ أَكْبَرُ (34).', 'c': 1},
       {'t': 'عند الاستيقاظ: الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.', 'c': 1},
     ],
     'حصن المسلم (أدعية وأذكار شاملة)': [
       {'t': 'الخروج من المنزل: بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.', 'c': 1},
       {'t': 'دخول المنزل: بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا.', 'c': 1},
       {'t': 'الهم والحزن: اللَّهُمَّ إِنِّي عَبْدُكَ ابْنُ عَبْدِكَ ابْنُ أَمَتِكَ نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ.', 'c': 1},
-      {'t': 'سيد الاستغفار: أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ.', 'c': 3},
-      {'t': 'دعاء السفر: اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ.', 'c': 1},
       {'t': 'دعاء الكرب: لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ.', 'c': 1},
+      {'t': 'دعاء السفر: اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ.', 'c': 1},
+      {'t': 'دعاء المريض: أَذْهِبِ الْبَأْسَ رَبَّ النَّاسِ، اشْفِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَماً.', 'c': 3},
+      {'t': 'دعاء الاستخارة: اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ...', 'c': 1},
     ],
   };
 
@@ -442,6 +498,7 @@ class _DhikrDetailsState extends State<DhikrDetails> {
     );
   }
 }
+
 class PrayerTimesTab extends StatefulWidget {
   const PrayerTimesTab({super.key});
   @override
@@ -459,7 +516,8 @@ class _PrayerTimesTabState extends State<PrayerTimesTab> {
 
   Future<void> fetchTimes() async {
     setState(() => timings = null);
-    final res = await http.get(Uri.https('https://aladhan.com', '/v1/timingsByCity', {'city': selectedCity, 'country': countries[selectedCity]!, 'method': '8'}));
+    final uri = Uri.parse('https://aladhan.com{countries[selectedCity]}&method=8');
+    final res = await http.get(uri);
     if (res.statusCode == 200 && mounted) setState(() => timings = json.decode(res.body)['data']['timings']);
   }
 
@@ -536,3 +594,4 @@ class _AdhanTabState extends State<AdhanTab> {
     );
   }
 }
+
