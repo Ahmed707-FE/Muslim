@@ -3,19 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-final FlutterLocalNotificationsPlugin notif = FlutterLocalNotificationsPlugin();
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  const initAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
-  await notif.initialize(const InitializationSettings(android: initAndroid));
-  runApp(const MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: Directionality(textDirection: TextDirection.rtl, child: Home()),
-  ));
-}
+void main() => runApp(const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(textDirection: TextDirection.rtl, child: Home()),
+    ));
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -24,26 +16,45 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  bool reminderOn = false;
+  bool reminderOn = true;
   Timer? _timer;
+  int dhikrIndex = 0;
 
-  void toggleReminder(bool val) {
-    setState(() => reminderOn = val);
+  final List<String> reminders = [
+    'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
+    'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
+    'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
+    'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+    'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _startTimer();
+  }
+
+  void _startTimer() {
     _timer?.cancel();
-    if (val) {
-      notif.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
-      _sendNotif('تذكير المسلم', 'تم تفعيل التذكير بالذكر كل نصف ساعة 🌿');
+    if (reminderOn) {
       _timer = Timer.periodic(const Duration(minutes: 30), (_) {
-        const adhkar = ['سبحان الله وبحمده، سبحان الله العظيم', 'أستغفر الله العظيم وأتوب إليه', 'اللهم صلِّ وسلم على نبينا محمد', 'لا إله إلا الله وحده لا شريك له'];
-        final msg = adhkar[DateTime.now().minute % adhkar.length];
-        _sendNotif('اذكر الله 🌿', msg);
+        if (!mounted) return;
+        setState(() => dhikrIndex = (dhikrIndex + 1) % reminders.length);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.teal.shade800,
+            duration: const Duration(seconds: 8),
+            content: Text('تذكير كل نصف ساعة 🌿: ${reminders[dhikrIndex]}', style: const TextStyle(fontSize: 16)),
+          ),
+        );
       });
     }
   }
 
-  Future<void> _sendNotif(String title, String body) async {
-    const details = NotificationDetails(android: AndroidNotificationDetails('muslim_ch', 'تذكير الأذكار', importance: Importance.max, priority: Priority.high));
-    await notif.show(0, title, body, details);
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -54,11 +65,14 @@ class _HomeState extends State<Home> {
         children: [
           SwitchListTile(
             tileColor: Colors.teal.shade50,
-            title: const Text('تذكير بإشعار كل نصف ساعة', style: TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: const Text('يرسل ذكراً تلقائياً كل 30 دقيقة'),
+            title: const Text('تذكير بالذكر كل نصف ساعة', style: TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Text(reminders[dhikrIndex]),
             value: reminderOn,
             activeColor: Colors.teal,
-            onChanged: toggleReminder,
+            onChanged: (v) {
+              setState(() => reminderOn = v);
+              _startTimer();
+            },
           ),
           Expanded(
             child: GridView.count(
