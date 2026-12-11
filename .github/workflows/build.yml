@@ -1,4 +1,4 @@
-name: Build Flutter APK
+name: Build Muslim APK
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Build Fresh Project with User Code
+      - name: Build Muslim App with Dependencies
         run: |
           flutter create /tmp/clean_app --platforms=android
           if [ -f "lib/custom_main.dart" ]; then
@@ -39,6 +39,8 @@ jobs:
             cp main.dart /tmp/clean_app/lib/main.dart
           fi
           cd /tmp/clean_app
+          flutter pub add http audioplayers flutter_local_notifications
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"\/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
           flutter pub get
           flutter build apk --release --no-tree-shake-icons
           mkdir -p $GITHUB_WORKSPACE/output
