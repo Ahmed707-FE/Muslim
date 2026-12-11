@@ -3,18 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-final FlutterLocalNotificationsPlugin notificationsPlugin =
-    FlutterLocalNotificationsPlugin();
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  const AndroidInitializationSettings androidInit =
-      AndroidInitializationSettings('@mipmap/ic_launcher');
-  const InitializationSettings initSettings =
-      InitializationSettings(android: androidInit);
-  await notificationsPlugin.initialize(initSettings);
+void main() {
   runApp(const MuslimApp());
 }
 
@@ -143,17 +133,54 @@ class MainHomeScreen extends StatefulWidget {
   const MainHomeScreen({super.key});
 
   @override
-  State<MainHomeScreen> createState() => _MainHomeScreenState();
+  State createState() => _MainHomeScreenState();
 }
 
-class _MainHomeScreenState extends State<MainHomeScreen> {
+class _MainHomeScreenState extends State {
   int _selectedIndex = 0;
+  Timer? _dhikrTimer;
+  int _dhikrIndex = 0;
 
-  final List<Widget> _pages = const [
+  final List _shortAdhkar = const [
+    'سبحان الله وبحمده، سبحان الله العظيم',
+    'الحمد لله رب العالمين',
+    'لا إله إلا الله وحده لا شريك له',
+    'الله أكبر كبيراً، والحمد لله كثيراً',
+    'أستغفر الله العظيم وأتوب إليه',
+    'اللهم صلِّ وسلم على نبينا محمد',
+    'لا حول ولا قوة إلا بالله العلي العظيم',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _dhikrTimer = Timer.periodic(const Duration(minutes: 30), (timer) {
+      if (!mounted) return;
+      _dhikrIndex = (_dhikrIndex + 1) % _shortAdhkar.length;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFF0D5C46),
+          duration: const Duration(seconds: 6),
+          content: Text(
+            'اذكر الله يذكرك 🌿: ${_shortAdhkar[_dhikrIndex]}',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _dhikrTimer?.cancel();
+    super.dispose();
+  }
+
+  final List _pages = const [
     QuranSectionScreen(),
     AdhkarSectionScreen(),
     AdhanSectionScreen(),
-    RemindersSettingsScreen(),
+    TasbeehAndReminderScreen(),
   ];
 
   @override
@@ -167,7 +194,7 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
           NavigationDestination(icon: Icon(Icons.menu_book), label: 'القرآن والتجويد'),
           NavigationDestination(icon: Icon(Icons.favorite), label: 'حصن المسلم'),
           NavigationDestination(icon: Icon(Icons.volume_up), label: 'الأذان'),
-          NavigationDestination(icon: Icon(Icons.notifications_active), label: 'تذكير الذكر'),
+          NavigationDestination(icon: Icon(Icons.notifications_active), label: 'الذكر والتسبيح'),
         ],
       ),
     );
@@ -178,15 +205,15 @@ class QuranSectionScreen extends StatefulWidget {
   const QuranSectionScreen({super.key});
 
   @override
-  State<QuranSectionScreen> createState() => _QuranSectionScreenState();
+  State createState() => _QuranSectionScreenState();
 }
 
-class _QuranSectionScreenState extends State<QuranSectionScreen> {
-  List<dynamic> _surahs = [];
+class _QuranSectionScreenState extends State {
+  List _surahs = [];
   bool _loading = true;
   String _selectedReciter = 'ar.alafasy';
 
-  final Map<String, String> _reciters = {
+  final Map _reciters = const {
     'ar.alafasy': 'مشاري راشد العفاسي',
     'ar.abdulbasitmurattal': 'عبد الباسط عبد الصمد (مرتل)',
     'ar.husary': 'محمود خليل الحصري',
@@ -205,7 +232,7 @@ class _QuranSectionScreenState extends State<QuranSectionScreen> {
     _fetchSurahs();
   }
 
-  Future<void> _fetchSurahs() async {
+  Future _fetchSurahs() async {
     setState(() => _loading = true);
     try {
       final uri = Uri.https('api.alquran.cloud', '/v1/surah');
@@ -244,17 +271,17 @@ class _QuranSectionScreenState extends State<QuranSectionScreen> {
                 const Text('القارئ:', style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: DropdownButton<String>(
+                  child: DropdownButton(
                     isExpanded: true,
                     value: _selectedReciter,
                     items: _reciters.entries.map((e) {
-                      return DropdownMenuItem<String>(
-                        value: e.key,
-                        child: Text(e.value),
+                      return DropdownMenuItem(
+                        value: e.key.toString(),
+                        child: Text(e.value.toString()),
                       );
                     }).toList(),
                     onChanged: (val) {
-                      if (val != null) setState(() => _selectedReciter = val);
+                      if (val != null) setState(() => _selectedReciter = val.toString());
                     },
                   ),
                 ),
@@ -278,12 +305,3 @@ class _QuranSectionScreenState extends State<QuranSectionScreen> {
                           final surah = _surahs[index];
                           return ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: const Color(0xFF0D5C46),
-                              foregroundColor: Colors.white,
-                              child: Text('${surah['number']}'),
-                            ),
-                            title: Text(
-                              surah['name'],
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                            subtitle: Text(
