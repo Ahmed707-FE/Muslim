@@ -30,10 +30,12 @@ jobs:
           flutter create muslim_app
           cp custom_main.dart muslim_app/lib/main.dart
 
-      - name: Add Dependencies & Build APK
+      - name: Configure & Build APK
         working-directory: muslim_app
         run: |
-          flutter pub add http just_audio flutter_widget_from_html_core
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle
+          flutter pub add http audioplayers flutter_widget_from_html_core
           flutter build apk --release
 
       - name: Upload APK
