@@ -33,7 +33,6 @@ class MuslimApp extends StatelessWidget {
           secondary: const Color(0xFFD4AF37),
         ),
         useMaterial3: true,
-        fontFamily: 'Roboto',
       ),
       home: const Directionality(
         textDirection: TextDirection.rtl,
@@ -43,7 +42,6 @@ class MuslimApp extends StatelessWidget {
   }
 }
 
-// 1. شاشة الصدقة الجارية في بداية التطبيق
 class SadaqahSplashScreen extends StatelessWidget {
   const SadaqahSplashScreen({super.key});
 
@@ -58,7 +56,7 @@ class SadaqahSplashScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(Icons.mosque, size: 80, color: Color(0xFFD4AF37)),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               const Text(
                 'تطبيق مُسلم',
                 style: TextStyle(
@@ -67,11 +65,11 @@ class SadaqahSplashScreen extends StatelessWidget {
                   color: Colors.white,
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 24),
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
+                  color: Colors.white.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: const Color(0xFFD4AF37), width: 1.5),
                 ),
@@ -106,7 +104,7 @@ class SadaqahSplashScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 32),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFD4AF37),
@@ -141,7 +139,6 @@ class SadaqahSplashScreen extends StatelessWidget {
   }
 }
 
-// 2. الشاشة الرئيسية للتنقل بين الأقسام
 class MainHomeScreen extends StatefulWidget {
   const MainHomeScreen({super.key});
 
@@ -152,11 +149,11 @@ class MainHomeScreen extends StatefulWidget {
 class _MainHomeScreenState extends State<MainHomeScreen> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = [
-    const QuranSectionScreen(),
-    const AdhkarSectionScreen(),
-    const AdhanSectionScreen(),
-    const RemindersSettingsScreen(),
+  final List<Widget> _pages = const [
+    QuranSectionScreen(),
+    AdhkarSectionScreen(),
+    AdhanSectionScreen(),
+    RemindersSettingsScreen(),
   ];
 
   @override
@@ -177,7 +174,6 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
   }
 }
 
-// 3. قسم القرآن الكريم كامل بالتجويد والاستماع لكل المقرئين
 class QuranSectionScreen extends StatefulWidget {
   const QuranSectionScreen({super.key});
 
@@ -218,6 +214,8 @@ class _QuranSectionScreenState extends State<QuranSectionScreen> {
           _surahs = data['data'];
           _loading = false;
         });
+      } else {
+        setState(() => _loading = false);
       }
     } catch (e) {
       setState(() => _loading = false);
@@ -282,3 +280,5 @@ class _QuranSectionScreenState extends State<QuranSectionScreen> {
                             title: Text(
                               surah['name'],
                               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            subtitle: Text(
