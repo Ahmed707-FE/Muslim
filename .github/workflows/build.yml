@@ -17,6 +17,7 @@ jobs:
           cp custom_main.dart app/lib/main.dart
           cd app
           flutter pub add http audioplayers flutter_widget_from_html_core
+          flutter analyze
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
