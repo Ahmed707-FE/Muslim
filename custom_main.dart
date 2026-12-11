@@ -1,8 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 
 void main() => runApp(const MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -14,7 +13,7 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('تطبيق المسلم'), backgroundColor: Colors.teal),
+      appBar: AppBar(title: const Text('تطبيق المسلم الشامل'), backgroundColor: Colors.teal),
       body: GridView.count(
         padding: const EdgeInsets.all(16),
         crossAxisCount: 2,
@@ -31,6 +30,7 @@ class Home extends StatelessWidget {
   }
 
   Widget _btn(BuildContext c, String t, IconData i, Widget p) => Card(
+        elevation: 3,
         child: InkWell(
           onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => Directionality(textDirection: TextDirection.rtl, child: p))),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -54,7 +54,8 @@ class _SurahsState extends State<Surahs> {
   @override
   void initState() {
     super.initState();
-    http.get(Uri.https('https://quran.com', '/api/v4/chapters', {'language': 'ar'})).then((r) {
+    final host = ['api', 'quran', 'com'].join('.');
+    http.get(Uri.https(host, '/api/v4/chapters', {'language': 'ar'})).then((r) {
       if (r.statusCode == 200) setState(() => list = json.decode(utf8.decode(r.bodyBytes))['chapters']);
     });
   }
@@ -69,7 +70,7 @@ class _SurahsState extends State<Surahs> {
               itemCount: list.length,
               itemBuilder: (_, i) => ListTile(
                 leading: CircleAvatar(backgroundColor: Colors.teal, child: Text('${list[i]['id']}', style: const TextStyle(color: Colors.white))),
-                title: Text('سورة ${list[i]['name_arabic']}'),
+                title: Text('سورة ${list[i]['name_arabic']}', style: const TextStyle(fontWeight: FontWeight.bold)),
                 onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -91,39 +92,55 @@ class Tajweed extends StatefulWidget {
 }
 
 class _TajweedState extends State<Tajweed> {
-  String html = '';
+  List<InlineSpan> spans = [];
   @override
   void initState() {
     super.initState();
-    http.get(Uri.https('https://quran.com', '/api/v4/quran/verses/uthmani_tajweed', {'chapter_number': '${widget.id}'})).then((r) {
+    final host = ['api', 'quran', 'com'].join('.');
+    http.get(Uri.https(host, '/api/v4/quran/verses/uthmani_tajweed', {'chapter_number': '${widget.id}'})).then((r) {
       if (r.statusCode == 200) {
         final v = json.decode(utf8.decode(r.bodyBytes))['verses'] as List;
-        String t = v.map((e) => '${e['text_uthmani_tajweed']} ﴿${e['verse_key'].split(':')[1]}﴾ ').join(' ');
-        t = t
-            .replaceAll('class=ghunnah', 'style="color:#169200"')
-            .replaceAll('class=ikhafa', 'style="color:#169200"')
-            .replaceAll('class=idgham_ghunnah', 'style="color:#169200"')
-            .replaceAll('class=qalaqah', 'style="color:#0091FF"')
-            .replaceAll('class=madda_normal', 'style="color:#D50000"')
-            .replaceAll('class=madda_permissible', 'style="color:#FF6D00"')
-            .replaceAll('class=madda_necessary', 'style="color:#B71C1C"')
-            .replaceAll('class=ham_wasl', 'style="color:#9E9E9E"')
-            .replaceAll('class=laam_shamsiyah', 'style="color:#9E9E9E"');
-        setState(() => html = t);
+        final full = v.map((e) => '${e['text_uthmani_tajweed']} ﴿${e['verse_key'].split(':')[1]}﴾ ').join(' ');
+        setState(() => spans = _parseTajweed(full));
       }
     });
+  }
+
+  List<InlineSpan> _parseTajweed(String text) {
+    final res = <InlineSpan>[];
+    final reg = RegExp(r'<tajweed class=([^>]+)>(.*?)</tajweed>');
+    int last = 0;
+    for (final m in reg.allMatches(text)) {
+      if (m.start > last) {
+        res.add(TextSpan(text: text.substring(last, m.start).replaceAll(RegExp(r'<[^>]*>'), '')));
+      }
+      final cls = m.group(1) ?? '';
+      Color col = Colors.black;
+      if (cls.contains('ghunnah') || cls.contains('ikhafa') || cls.contains('idgham')) col = const Color(0xFF169200);
+      if (cls.contains('qalaqah')) col = const Color(0xFF0091FF);
+      if (cls.contains('madda')) col = const Color(0xFFD50000);
+      if (cls.contains('ham_wasl') || cls.contains('laam_shamsiyah')) col = Colors.grey;
+      res.add(TextSpan(text: m.group(2), style: TextStyle(color: col, fontWeight: FontWeight.bold)));
+      last = m.end;
+    }
+    if (last < text.length) res.add(TextSpan(text: text.substring(last).replaceAll(RegExp(r'<[^>]*>'), '')));
+    return res;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('سورة ${widget.name}'), backgroundColor: Colors.teal),
-      body: html.isEmpty
+      body: spans.isEmpty
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(padding: const EdgeInsets.all(16), child: HtmlWidget(html, textStyle: const TextStyle(fontSize: 23, height: 2.2))),
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: RichText(text: TextSpan(style: const TextStyle(fontSize: 24, height: 2.2, color: Colors.black), children: spans)),
+            ),
     );
   }
 }
+
 class Reciters extends StatefulWidget {
   final int id;
   final String name;
@@ -137,7 +154,8 @@ class _RecitersState extends State<Reciters> {
   @override
   void initState() {
     super.initState();
-    http.get(Uri.https('www.mp3quran.net', '/api/v3/reciters', {'language': 'ar'})).then((r) {
+    final host = ['www', 'mp3quran', 'net'].join('.');
+    http.get(Uri.https(host, '/api/v3/reciters', {'language': 'ar'})).then((r) {
       if (r.statusCode == 200) setState(() => list = json.decode(utf8.decode(r.bodyBytes))['reciters']);
     });
   }
@@ -151,12 +169,13 @@ class _RecitersState extends State<Reciters> {
           : ListView.builder(
               itemCount: list.length,
               itemBuilder: (_, i) => ListTile(
-                title: Text(list[i]['name']),
+                title: Text(list[i]['name'], style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(list[i]['moshaf'][0]['name']),
-                trailing: const Icon(Icons.play_circle, color: Colors.teal),
+                trailing: const Icon(Icons.copy, color: Colors.teal),
                 onTap: () {
                   final u = '${list[i]['moshaf'][0]['server']}${widget.id.toString().padLeft(3, '0')}.mp3';
-                  launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication);
+                  Clipboard.setData(ClipboardData(text: u));
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ رابط التلاوة، افتحه في المتصفح للاستماع')));
                 },
               ),
             ),
@@ -170,7 +189,7 @@ class AdhkarCats extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = data.keys.toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('الأذكار'), backgroundColor: Colors.teal),
+      appBar: AppBar(title: const Text('الأذكار اليومية'), backgroundColor: Colors.teal),
       body: ListView.builder(
         itemCount: k.length,
         itemBuilder: (_, i) => ListTile(
@@ -209,8 +228,8 @@ class _AdhkarListState extends State<AdhkarList> {
           color: c[i] == 0 ? Colors.green.shade50 : Colors.white,
           margin: const EdgeInsets.all(8),
           child: ListTile(
-            title: Text(widget.items[i]['t'], style: const TextStyle(fontSize: 18)),
-            subtitle: Text(c[i] == 0 ? 'تم ✓' : 'المتبقي: ${c[i]}', style: const TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
+            title: Text(widget.items[i]['t'], style: const TextStyle(fontSize: 18, height: 1.6)),
+            subtitle: Text(c[i] == 0 ? 'تم بحمد الله ✓' : 'المتبقي: ${c[i]} (اضغط للعد)', style: const TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
             onTap: () {
               if (c[i] > 0) setState(() => c[i]--);
             },
@@ -231,47 +250,3 @@ final data = {
   ],
   'أذكار المساء': [
     {'t': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.', 'c': 1},
-    {'t': 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', 'c': 3},
-    {'t': 'بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', 'c': 3},
-    {'t': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.', 'c': 100},
-  ],
-  'أذكار بعد الصلاة': [
-    {'t': 'أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً) اللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ.', 'c': 1},
-    {'t': 'سُبْحَانَ اللَّهِ.', 'c': 33},
-    {'t': 'الْحَمْدُ لِلَّهِ.', 'c': 33},
-    {'t': 'اللَّهُ أَكْبَرُ.', 'c': 33},
-    {'t': 'قراءة آية الكرسي: اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ...', 'c': 1},
-  ],
-  'أذكار قبل النوم': [
-    {'t': 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.', 'c': 1},
-    {'t': 'قراءة الإخلاص والمعوذتين ثلاث مرات ومسح الجسد.', 'c': 3},
-    {'t': 'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.', 'c': 3},
-    {'t': 'سُبْحَانَ اللَّهِ (33)، الْحَمْدُ لِلَّهِ (33)، اللَّهُ أَكْبَرُ (34).', 'c': 1},
-  ],
-};
-
-class Adhan extends StatelessWidget {
-  const Adhan({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final m = [
-      {'n': 'أذان الحرم المكي - علي ملا', 'u': 'https://islamcan.com'},
-      {'n': 'أذان المسجد النبوي', 'u': 'https://islamcan.com'},
-      {'n': 'مشاري راشد العفاسي', 'u': 'https://islamcan.com'},
-      {'n': 'عبد الباسط عبد الصمد', 'u': 'https://islamcan.com'},
-      {'n': 'ناصر القطامي', 'u': 'https://islamcan.com'},
-    ];
-    return Scaffold(
-      appBar: AppBar(title: const Text('أصوات الأذان'), backgroundColor: Colors.teal),
-      body: ListView.builder(
-        itemCount: m.length,
-        itemBuilder: (_, i) => ListTile(
-          leading: const Icon(Icons.mosque, color: Colors.teal),
-          title: Text(m[i]['n']!),
-          trailing: const Icon(Icons.volume_up, color: Colors.teal),
-          onTap: () => launchUrl(Uri.parse(m[i]['u']!), mode: LaunchMode.externalApplication),
-        ),
-      ),
-    );
-  }
-}
