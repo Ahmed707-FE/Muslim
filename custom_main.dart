@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:audioplayers/audioplayers.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 
 void main() => runApp(const MaterialApp(
@@ -134,8 +134,6 @@ class Reciters extends StatefulWidget {
 
 class _RecitersState extends State<Reciters> {
   List list = [];
-  final p = AudioPlayer();
-  String? cur;
   @override
   void initState() {
     super.initState();
@@ -145,38 +143,23 @@ class _RecitersState extends State<Reciters> {
   }
 
   @override
-  void dispose() {
-    p.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('تلاوات ${widget.name}'), backgroundColor: Colors.teal),
-      body: Column(children: [
-        if (cur != null)
-          ListTile(
-              tileColor: Colors.teal.shade800,
-              title: Text(cur!, style: const TextStyle(color: Colors.white)),
-              trailing: IconButton(icon: const Icon(Icons.stop, color: Colors.white), onPressed: () => p.stop())),
-        Expanded(
-          child: list.isEmpty
-              ? const Center(child: CircularProgressIndicator())
-              : ListView.builder(
-                  itemCount: list.length,
-                  itemBuilder: (_, i) => ListTile(
-                    title: Text(list[i]['name']),
-                    subtitle: Text(list[i]['moshaf'][0]['name']),
-                    trailing: const Icon(Icons.play_circle, color: Colors.teal),
-                    onTap: () {
-                      setState(() => cur = list[i]['name']);
-                      p.play(UrlSource('${list[i]['moshaf'][0]['server']}${widget.id.toString().padLeft(3, '0')}.mp3'));
-                    },
-                  ),
-                ),
-        )
-      ]),
+      body: list.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : ListView.builder(
+              itemCount: list.length,
+              itemBuilder: (_, i) => ListTile(
+                title: Text(list[i]['name']),
+                subtitle: Text(list[i]['moshaf'][0]['name']),
+                trailing: const Icon(Icons.play_circle, color: Colors.teal),
+                onTap: () {
+                  final u = '${list[i]['moshaf'][0]['server']}${widget.id.toString().padLeft(3, '0')}.mp3';
+                  launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication);
+                },
+              ),
+            ),
     );
   }
 }
@@ -267,43 +250,26 @@ final data = {
   ],
 };
 
-class Adhan extends StatefulWidget {
+class Adhan extends StatelessWidget {
   const Adhan({super.key});
   @override
-  State<Adhan> createState() => _AdhanState();
-}
-
-class _AdhanState extends State<Adhan> {
-  final p = AudioPlayer();
-  int sel = -1;
-  final m = [
-    {'n': 'أذان الحرم المكي - علي ملا', 'u': 'https://islamcan.com'},
-    {'n': 'أذان المسجد النبوي', 'u': 'https://islamcan.com'},
-    {'n': 'مشاري راشد العفاسي', 'u': 'https://islamcan.com'},
-    {'n': 'عبد الباسط عبد الصمد', 'u': 'https://islamcan.com'},
-    {'n': 'ناصر القطامي', 'u': 'https://islamcan.com'},
-  ];
-
-  @override
-  void dispose() {
-    p.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final m = [
+      {'n': 'أذان الحرم المكي - علي ملا', 'u': 'https://islamcan.com'},
+      {'n': 'أذان المسجد النبوي', 'u': 'https://islamcan.com'},
+      {'n': 'مشاري راشد العفاسي', 'u': 'https://islamcan.com'},
+      {'n': 'عبد الباسط عبد الصمد', 'u': 'https://islamcan.com'},
+      {'n': 'ناصر القطامي', 'u': 'https://islamcan.com'},
+    ];
     return Scaffold(
       appBar: AppBar(title: const Text('أصوات الأذان'), backgroundColor: Colors.teal),
       body: ListView.builder(
         itemCount: m.length,
         itemBuilder: (_, i) => ListTile(
-          leading: Icon(sel == i ? Icons.radio_button_checked : Icons.radio_button_off, color: Colors.teal),
+          leading: const Icon(Icons.mosque, color: Colors.teal),
           title: Text(m[i]['n']!),
           trailing: const Icon(Icons.volume_up, color: Colors.teal),
-          onTap: () {
-            setState(() => sel = i);
-            p.play(UrlSource(m[i]['u']!));
-          },
+          onTap: () => launchUrl(Uri.parse(m[i]['u']!), mode: LaunchMode.externalApplication),
         ),
       ),
     );
