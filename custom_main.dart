@@ -25,30 +25,56 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF083D2E),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.mosque, size: 70, color: Color(0xFFD4AF37)),
-              const SizedBox(height: 12),
-              const Text('تطبيق مُسلم', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.white)),
-              const SizedBox(height: 20),
+              const SizedBox(height: 10),
+              const Icon(Icons.mosque, size: 60, color: Color(0xFFD4AF37)),
+              const SizedBox(height: 8),
+              const Text('تطبيق مُسلم', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFD4AF37))),
-                child: const Text(
-                  'صدقة جارية على روح المغفور لهم بإذن الله:\n\nالحاج أحمد أبو عبده\nوالحاجة عز أحمد عبده\nوالحاجة حليمة حسن الكناني\n\nاللهم اغفر لهم وارحمهم واجعله في ميزان حسناتهم',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 19, height: 1.7, color: Colors.white, fontWeight: FontWeight.bold),
+                decoration: BoxDecoration(
+                  color: Colors.white10,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFD4AF37), width: 1.5),
+                ),
+                child: const Column(
+                  children: [
+                    Text(
+                      'صدقة جارية على روح المغفور لهم بإذن الله:',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 17, color: Color(0xFFD4AF37), fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      'الحاج أحمد أبو عبده\nالأستاذ عماد السلسيلي\nالحاجة عز أحمد عبده\nالحاجة حليمة حسن الكناني',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 20, height: 1.7, color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                    Divider(color: Color(0xFFD4AF37), height: 28, thickness: 1),
+                    Text(
+                      '«اللَّهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ، وَعَافِهِمْ وَاعْفُ عَنْهُمْ، وَأَكْرِمْ نُزُلَهُمْ، وَوَسِّعْ مُدْخَلَهُمْ، وَاغْسِلْهُمْ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِمْ مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الدَّنَسِ، وَأَبْدِلْهُمْ دَاراً خَيْراً مِنْ دَارِهِمْ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِمْ، وَأَدْخِلْهُمُ الْجَنَّةَ، وَأَعِذْهُمْ مِنْ عَذَابِ الْقَبْرِ وَعَذَابِ النَّارِ، اللَّهُمَّ اجْعَلْ هَذَا الْعَمَلَ فِي مِيزَانِ حَسَنَاتِهِمْ يَا أَرْحَمَ الرَّاحِمِينَ»',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 16, height: 1.8, color: Colors.white),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: const Color(0xFF083D2E), padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 12)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFD4AF37),
+                  foregroundColor: const Color(0xFF083D2E),
+                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                ),
                 onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (c) => const Directionality(textDirection: TextDirection.rtl, child: HomeTabs()))),
-                child: const Text('دخول التطبيق', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                child: const Text('آمين - دخول التطبيق', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -78,26 +104,29 @@ class _HomeTabsState extends State<HomeTabs> {
     'لا حول ولا قوة إلا بالله العلي العظيم'
   ];
 
+  void showDhikrPopup() {
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: const Color(0xFFFFFDF7),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF0D5C46), width: 2)),
+          title: const Row(children: [Icon(Icons.notifications_active, color: Color(0xFF0D5C46)), SizedBox(width: 8), Text('اذكر الله يذكرك 🌿', style: TextStyle(color: Color(0xFF0D5C46), fontWeight: FontWeight.bold))]),
+          content: Text(dhikr[dIdx], style: const TextStyle(fontSize: 20, height: 1.6, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('تقبل الله', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0D5C46))))],
+        ),
+      ),
+    );
+    dIdx = (dIdx + 1) % dhikr.length;
+  }
+
   @override
   void initState() {
     super.initState();
-    timer = Timer.periodic(const Duration(minutes: 30), (t) {
-      if (!mounted) return;
-      dIdx = (dIdx + 1) % dhikr.length;
-      showDialog(
-        context: context,
-        builder: (ctx) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: AlertDialog(
-            backgroundColor: const Color(0xFFFFFDF7),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF0D5C46), width: 2)),
-            title: const Row(children: [Icon(Icons.notifications_active, color: Color(0xFF0D5C46)), SizedBox(width: 8), Text('اذكر الله يذكرك 🌿', style: TextStyle(color: Color(0xFF0D5C46), fontWeight: FontWeight.bold))]),
-            content: Text(dhikr[dIdx], style: const TextStyle(fontSize: 20, height: 1.6, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
-            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('تقبل الله', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0D5C46))))],
-          ),
-        ),
-      );
-    });
+    Future.delayed(const Duration(seconds: 3), showDhikrPopup);
+    timer = Timer.periodic(const Duration(minutes: 30), (t) => showDhikrPopup());
   }
 
   @override
@@ -154,7 +183,7 @@ class _QuranTabState extends State<QuranTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المصحف الشريف بالتجويد'), backgroundColor: const Color(0xFF0D5C46), foregroundColor: Colors.white),
+      appBar: AppBar(title: const Text('المصحف الشريف'), backgroundColor: const Color(0xFF0D5C46), foregroundColor: Colors.white),
       body: Column(
         children: [
           Container(
@@ -213,7 +242,7 @@ class _MushafPageViewState extends State<MushafPageView> {
   void dispose() { player.dispose(); super.dispose(); }
 
   Future<void> load() async {
-    final t = await http.get(Uri.https('api.alquran.cloud', '/v1/surah/${widget.num}/quran-tajweed'));
+    final t = await http.get(Uri.https('api.alquran.cloud', '/v1/surah/${widget.num}/quran-uthmani'));
     final a = await http.get(Uri.https('api.alquran.cloud', '/v1/surah/${widget.num}/${widget.reciter}'));
     if (t.statusCode == 200 && a.statusCode == 200 && mounted) {
       setState(() {
@@ -221,26 +250,6 @@ class _MushafPageViewState extends State<MushafPageView> {
         audios = json.decode(a.body)['data']['ayahs'];
       });
     }
-  }
-
-  List<TextSpan> parseTajweed(String raw, bool isCurrent) {
-    final List<TextSpan> spans = [];
-    final exp = RegExp(r'\[([a-z]):?\d*\[([^\]]+)\]');
-    int last = 0;
-    for (final m in exp.allMatches(raw)) {
-      if (m.start > last) spans.add(TextSpan(text: raw.substring(last, m.start)));
-      final r = m.group(1);
-      Color col = Colors.black87;
-      if (r == 'g' || r == 'n') col = Colors.green.shade700;
-      else if (r == 'q') col = Colors.blue.shade700;
-      else if (r == 'm' || r == 'p' || r == 'o') col = Colors.red.shade700;
-      else if (r == 'c' || r == 'f') col = Colors.orange.shade800;
-      else if (r == 'h' || r == 'l') col = Colors.grey.shade500;
-      spans.add(TextSpan(text: m.group(2), style: TextStyle(color: col, fontWeight: FontWeight.bold, backgroundColor: isCurrent ? Colors.amber.shade100 : null)));
-      last = m.end;
-    }
-    if (last < raw.length) spans.add(TextSpan(text: raw.substring(last)));
-    return spans;
   }
 
   Future<void> playFrom(int i) async {
@@ -273,115 +282,130 @@ class _MushafPageViewState extends State<MushafPageView> {
           )
         ],
       ),
-      body: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            color: Colors.amber.shade50,
-            child: Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
-              Text('● غنة/إدغام', style: TextStyle(color: Colors.green.shade700, fontSize: 12, fontWeight: FontWeight.bold)),
-              Text('● قلقلة', style: TextStyle(color: Colors.blue.shade700, fontSize: 12, fontWeight: FontWeight.bold)),
-              Text('● مدود', style: TextStyle(color: Colors.red.shade700, fontSize: 12, fontWeight: FontWeight.bold)),
-              Text('● إخفاء', style: TextStyle(color: Colors.orange.shade800, fontSize: 12, fontWeight: FontWeight.bold)),
-            ]),
-          ),
-          Expanded(
-            child: ayahs.isEmpty
-                ? const Center(child: CircularProgressIndicator())
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFFDF5),
-                        border: Border.all(color: const Color(0xFF0D5C46), width: 2),
-                        borderRadius: BorderRadius.circular(12),
+      body: ayahs.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(14),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFDF5),
+                  border: Border.all(color: const Color(0xFF0D5C46), width: 2.5),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: [
+                    if (widget.num != 1 && widget.num != 9)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: Text('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0D5C46))),
                       ),
-                      child: RichText(
-                        textAlign: TextAlign.justify,
-                        text: TextSpan(
-                          style: const TextStyle(fontSize: 23, height: 2.0, color: Colors.black87),
-                          children: [
-                            for (int i = 0; i < ayahs.length; i++) ...[
-                              ...parseTajweed(ayahs[i]['text'], playingIdx == i),
-                              TextSpan(text: ' ﴿${ayahs[i]['numberInSurah']}﴾ ', style: const TextStyle(color: Color(0xFF0D5C46), fontWeight: FontWeight.bold)),
-                            ]
-                          ],
-                        ),
+                    RichText(
+                      textAlign: TextAlign.justify,
+                      text: TextSpan(
+                        style: const TextStyle(fontSize: 23, height: 2.1, color: Colors.black87),
+                        children: [
+                          for (int i = 0; i < ayahs.length; i++) ...[
+                            TextSpan(
+                              text: ayahs[i]['text'].toString().replaceFirst('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ', ''),
+                              style: TextStyle(backgroundColor: playingIdx == i ? Colors.amber.shade200 : null),
+                            ),
+                            TextSpan(
+                              text: ' ﴿${ayahs[i]['numberInSurah']}﴾ ',
+                              style: const TextStyle(color: Color(0xFF0D5C46), fontWeight: FontWeight.bold),
+                            ),
+                          ]
+                        ],
                       ),
                     ),
-                  ),
-          ),
-        ],
-      ),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 }
-class AdhkarTab extends StatefulWidget {
+class AdhkarTab extends StatelessWidget {
   const AdhkarTab({super.key});
-  @override
-  State<AdhkarTab> createState() => _AdhkarTabState();
-}
 
-class _AdhkarTabState extends State<AdhkarTab> {
-  List categories = [];
-  bool loading = true;
-
-  @override
-  void initState() { super.initState(); loadAdhkar(); }
-
-  Future<void> loadAdhkar() async {
-    try {
-      final res = await http.get(Uri.https('https://githubusercontent.com', '/rn0x/Adhkar-json/main/adhkar.json'));
-      if (res.statusCode == 200 && mounted) {
-        setState(() { categories = json.decode(utf8.decode(res.bodyBytes)); loading = false; });
-      } else {
-        setState(() => loading = false);
-      }
-    } catch (e) {
-      if (mounted) setState(() => loading = false);
-    }
-  }
+  static final Map<String, List<Map<String, dynamic>>> data = {
+    'أذكار الصباح كاملة': [
+      {'t': 'آية الكرسي: اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ...', 'c': 1},
+      {'t': 'قراءة سورة الإخلاص والمعوذتين (الفلق والناس) ثلاث مرات.', 'c': 3},
+      {'t': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', 'c': 1},
+      {'t': 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.', 'c': 1},
+      {'t': 'اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لا يَغْفِرُ الذُّنُوبَ إِلا أَنْتَ.', 'c': 1},
+      {'t': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.', 'c': 3},
+      {'t': 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', 'c': 3},
+      {'t': 'رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلَامِ دِيناً، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيّاً.', 'c': 3},
+      {'t': 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.', 'c': 1},
+      {'t': 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً.', 'c': 1},
+    ],
+    'أذكار المساء كاملة': [
+      {'t': 'آية الكرسي وسورة الإخلاص والمعوذتين ثلاث مرات.', 'c': 3},
+      {'t': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', 'c': 1},
+      {'t': 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.', 'c': 1},
+      {'t': 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', 'c': 3},
+      {'t': 'حَسْبِيَ اللَّهُ لا إِلَـهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.', 'c': 7},
+      {'t': 'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ.', 'c': 3},
+    ],
+    'أذكار بعد الصلاة': [
+      {'t': 'أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً) اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ.', 'c': 1},
+      {'t': 'لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ.', 'c': 1},
+      {'t': 'سُبْحَانَ اللَّهِ (33 مرة) - الْحَمْدُ لِلَّهِ (33 مرة) - اللَّهُ أَكْبَرُ (33 مرة).', 'c': 33},
+      {'t': 'قراءة آية الكرسي بعد كل صلاة مكتوبة.', 'c': 1},
+    ],
+    'أذكار النوم والاستيقاظ': [
+      {'t': 'بِاسْمِكَ رَبِّـي وَضَعْـتُ جَنْـبي، وَبِكَ أَرْفَعُـهُ، فَإِن أَمْسَـكْتَ نَفْسـي فارْحَـمْها، وَإِنْ أَرْسَلْتَـها فاحْفَظْـها بِمـا تَحْفَـظُ بِه عِبـادَكَ الصّـالِحـين.', 'c': 1},
+      {'t': 'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.', 'c': 3},
+      {'t': 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.', 'c': 1},
+      {'t': 'عند الاستيقاظ: الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.', 'c': 1},
+    ],
+    'حصن المسلم (أدعية وأذكار شاملة)': [
+      {'t': 'الخروج من المنزل: بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.', 'c': 1},
+      {'t': 'دخول المنزل: بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا.', 'c': 1},
+      {'t': 'الهم والحزن: اللَّهُمَّ إِنِّي عَبْدُكَ ابْنُ عَبْدِكَ ابْنُ أَمَتِكَ نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ.', 'c': 1},
+      {'t': 'سيد الاستغفار: أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ.', 'c': 3},
+      {'t': 'دعاء السفر: اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ.', 'c': 1},
+      {'t': 'دعاء الكرب: لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ.', 'c': 1},
+    ],
+  };
 
   @override
   Widget build(BuildContext context) {
+    final cats = data.keys.toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('حصن المسلم والأذكار الكاملة'), backgroundColor: const Color(0xFF0D5C46), foregroundColor: Colors.white),
-      body: loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView.builder(
-              padding: const EdgeInsets.all(10),
-              itemCount: categories.length,
-              itemBuilder: (c, i) {
-                final cat = categories[i];
-                return Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.auto_stories, color: Color(0xFF0D5C46)),
-                    title: Text(cat['category'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (c) => Directionality(textDirection: TextDirection.rtl, child: DhikrDetails(title: cat['category'], items: cat['array'])))),
-                  ),
-                );
-              },
-            ),
+      appBar: AppBar(title: const Text('حصن المسلم والأذكار'), backgroundColor: const Color(0xFF0D5C46), foregroundColor: Colors.white),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(12),
+        itemCount: cats.length,
+        itemBuilder: (c, i) => Card(
+          child: ListTile(
+            leading: const Icon(Icons.auto_stories, color: Color(0xFF0D5C46)),
+            title: Text(cats[i], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (c) => Directionality(textDirection: TextDirection.rtl, child: DhikrDetails(title: cats[i], items: data[cats[i]]!)))),
+          ),
+        ),
+      ),
     );
   }
 }
 
 class DhikrDetails extends StatefulWidget {
   final String title;
-  final List items;
+  final List<Map<String, dynamic>> items;
   const DhikrDetails({super.key, required this.title, required this.items});
   @override
   State<DhikrDetails> createState() => _DhikrDetailsState();
 }
 
 class _DhikrDetailsState extends State<DhikrDetails> {
-  late List counts;
+  late List<int> counts;
   @override
   void initState() {
     super.initState();
-    counts = widget.items.map((e) => int.tryParse(e['count'].toString()) ?? 1).toList();
+    counts = widget.items.map((e) => e['c'] as int).toList();
   }
 
   @override
@@ -402,7 +426,7 @@ class _DhikrDetailsState extends State<DhikrDetails> {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    Text(widget.items[i]['text'] ?? '', style: const TextStyle(fontSize: 19, height: 1.7), textAlign: TextAlign.justify),
+                    Text(widget.items[i]['t'], style: const TextStyle(fontSize: 19, height: 1.7), textAlign: TextAlign.justify),
                     const SizedBox(height: 10),
                     Chip(
                       backgroundColor: rem == 0 ? Colors.green : const Color(0xFF0D5C46),
@@ -418,7 +442,6 @@ class _DhikrDetailsState extends State<DhikrDetails> {
     );
   }
 }
-
 class PrayerTimesTab extends StatefulWidget {
   const PrayerTimesTab({super.key});
   @override
@@ -427,14 +450,16 @@ class PrayerTimesTab extends StatefulWidget {
 
 class _PrayerTimesTabState extends State<PrayerTimesTab> {
   Map? timings;
-  String city = 'Cairo';
-  String country = 'Egypt';
+  String selectedCity = 'Dubai';
+  final cities = {'Dubai': 'دبي - الإمارات', 'Abu Dhabi': 'أبوظبي - الإمارات', 'Cairo': 'القاهرة - مصر', 'Makkah': 'مكة المكرمة', 'Madinah': 'المدينة المنورة', 'Riyadh': 'الرياض - السعودية'};
+  final countries = {'Dubai': 'United Arab Emirates', 'Abu Dhabi': 'United Arab Emirates', 'Cairo': 'Egypt', 'Makkah': 'Saudi Arabia', 'Madinah': 'Saudi Arabia', 'Riyadh': 'Saudi Arabia'};
 
   @override
   void initState() { super.initState(); fetchTimes(); }
 
   Future<void> fetchTimes() async {
-    final res = await http.get(Uri.https('https://aladhan.com', '/v1/timingsByCity', {'city': city, 'country': country, 'method': '5'}));
+    setState(() => timings = null);
+    final res = await http.get(Uri.https('https://aladhan.com', '/v1/timingsByCity', {'city': selectedCity, 'country': countries[selectedCity]!, 'method': '8'}));
     if (res.statusCode == 200 && mounted) setState(() => timings = json.decode(res.body)['data']['timings']);
   }
 
@@ -443,18 +468,34 @@ class _PrayerTimesTabState extends State<PrayerTimesTab> {
     final prayers = {'Fajr': 'الفجر', 'Sunrise': 'الشروق', 'Dhuhr': 'الظهر', 'Asr': 'العصر', 'Maghrib': 'المغرب', 'Isha': 'العشاء'};
     return Scaffold(
       appBar: AppBar(title: const Text('مواقيت الصلاة'), backgroundColor: const Color(0xFF0D5C46), foregroundColor: Colors.white),
-      body: timings == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: prayers.entries.map((e) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.access_time, color: Color(0xFF0D5C46)),
-                  title: Text(e.value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  trailing: Text(timings![e.key] ?? '', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0D5C46))),
-                ),
-              )).toList(),
+      body: Column(
+        children: [
+          Container(
+            color: const Color(0xFFE8F3F0),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: selectedCity,
+              items: cities.entries.map((e) => DropdownMenuItem(value: e.key, child: Text('المدينة: ${e.value}', style: const TextStyle(fontWeight: FontWeight.bold)))).toList(),
+              onChanged: (v) { if (v != null) { setState(() => selectedCity = v); fetchTimes(); } },
             ),
+          ),
+          Expanded(
+            child: timings == null
+                ? const Center(child: CircularProgressIndicator())
+                : ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: prayers.entries.map((e) => Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.access_time, color: Color(0xFF0D5C46)),
+                        title: Text(e.value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                        trailing: Text(timings![e.key] ?? '', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0D5C46))),
+                      ),
+                    )).toList(),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -468,26 +509,8 @@ class AdhanTab extends StatefulWidget {
 class _AdhanTabState extends State<AdhanTab> {
   final player = AudioPlayer();
   int? playing;
-  final paths = [
-    '/audio/adhan/azan1.mp3',
-    '/audio/adhan/azan2.mp3',
-    '/audio/adhan/azan3.mp3',
-    '/audio/adhan/azan6.mp3',
-    '/audio/adhan/azan15.mp3',
-    '/audio/adhan/azan16.mp3',
-    '/audio/adhan/azan19.mp3',
-    '/audio/adhan/azan20.mp3'
-  ];
-  final names = [
-    'أذان الحرم المكي الشريف',
-    'أذان المسجد النبوي الشريف',
-    'أذان الشيخ مشاري راشد العفاسي',
-    'أذان الشيخ عبد الباسط عبد الصمد',
-    'أذان المسجد الأقصى المبارك',
-    'أذان القاهرة',
-    'أذان الشيخ ناصر القطامي',
-    'أذان الشيخ محمد رفعت'
-  ];
+  final paths = ['/audio/adhan/azan1.mp3', '/audio/adhan/azan2.mp3', '/audio/adhan/azan3.mp3', '/audio/adhan/azan6.mp3', '/audio/adhan/azan15.mp3', '/audio/adhan/azan16.mp3', '/audio/adhan/azan19.mp3', '/audio/adhan/azan20.mp3'];
+  final names = ['أذان الحرم المكي الشريف', 'أذان المسجد النبوي الشريف', 'أذان الشيخ مشاري راشد العفاسي', 'أذان الشيخ عبد الباسط عبد الصمد', 'أذان المسجد الأقصى المبارك', 'أذان القاهرة', 'أذان الشيخ ناصر القطامي', 'أذان الشيخ محمد رفعت'];
 
   @override
   void dispose() { player.dispose(); super.dispose(); }
