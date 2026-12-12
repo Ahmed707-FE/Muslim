@@ -1,5 +1,5 @@
-name: muslim_app
-description: تطبيق مسلم
+name: muslimapp
+description: Muslim App
 publish_to: 'none'
 version: 1.0.0+1
 environment:
