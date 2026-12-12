@@ -16,10 +16,16 @@ class MuslimApp extends StatelessWidget {
       theme: ThemeData(
         primaryColor: const Color(0xFF145338),
         scaffoldBackgroundColor: const Color(0xFFF3F6F4),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF145338), primary: const Color(0xFF145338)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF145338),
+          primary: const Color(0xFF145338),
+        ),
         useMaterial3: true,
       ),
-      home: const Directionality(textDirection: TextDirection.rtl, child: SadaqaScreen()),
+      home: const Directionality(
+        textDirection: TextDirection.rtl,
+        child: SadaqaScreen(),
+      ),
     );
   }
 }
@@ -41,7 +47,10 @@ class SadaqaScreen extends StatelessWidget {
                   SizedBox(height: 10),
                   Icon(Icons.mosque, size: 55, color: Color(0xFFD4AF37)),
                   SizedBox(height: 8),
-                  Text('تطبيق مُسلم', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)),
+                  Text(
+                    'تطبيق مُسلم',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
+                  ),
                 ],
               ),
               Container(
@@ -53,11 +62,23 @@ class SadaqaScreen extends StatelessWidget {
                 ),
                 child: const Column(
                   children: [
-                    Text('صدقة جارية على روح المغفور لهم بإذن الله:', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37))),
+                    Text(
+                      'صدقة جارية على روح المغفور لهم بإذن الله:',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37)),
+                    ),
                     SizedBox(height: 12),
-                    Text('الحاج أحمد أبو عبده\nالأستاذ عماد السلسيلي\nالحاجة عز أحمد عبده\nالحاجة حليمة حسن الكناني', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, height: 1.6, fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text(
+                      'الحاج أحمد أبو عبده\nالأستاذ عماد السلسيلي\nالحاجة عز أحمد عبده\nالحاجة حليمة حسن الكناني',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 19, height: 1.6, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
                     Divider(color: Color(0xFFD4AF37), height: 24),
-                    Text('«اللَّهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ، وَعَافِهِمْ وَاعْفُ عَنْهُمْ، وَأَكْرِمْ نُزُلَهُمْ، وَوَسِّعْ مُدْخَلَهُمْ، وَاغْسِلْهُمْ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِمْ مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الدَّنَسِ، وَأَدْخِلْهُمُ الْجَنَّةَ، وَأَعِذْهُمْ مِنْ عَذَابِ الْقَبْرِ وَعَذَابِ النَّارِ»', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.7, color: Colors.white)),
+                    Text(
+                      '«اللَّهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ، وَعَافِهِمْ وَاعْفُ عَنْهُمْ، وَأَكْرِمْ نُزُلَهُمْ، وَوَسِّعْ مُدْخَلَهُمْ، وَاغْسِلْهُمْ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِمْ مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الدَّنَسِ، وَأَدْخِلْهُمُ الْجَنَّةَ، وَأَعِذْهُمْ مِنْ عَذَابِ الْقَبْرِ وَعَذَابِ النَّارِ»',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 14, height: 1.7, color: Colors.white),
+                    ),
                   ],
                 ),
               ),
@@ -65,8 +86,19 @@ class SadaqaScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: const Color(0xFF145338)),
-                  onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (c) => const Directionality(textDirection: TextDirection.rtl, child: HomeScreen()))),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFD4AF37),
+                    foregroundColor: const Color(0xFF145338),
+                  ),
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (c) => const Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: HomeScreen(),
+                      ),
+                    ),
+                  ),
                   child: const Text('آمين - دخول التطبيق', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                 ),
               ),
@@ -197,7 +229,10 @@ class QuranPageState extends State<QuranPage> {
                     fit: BoxFit.contain,
                     loadingBuilder: (c, child, prog) => prog == null ? child : const Center(child: CircularProgressIndicator()),
                     errorBuilder: (c, e, s) => Center(
-                      child: ElevatedButton(onPressed: () => setState(() {}), child: const Text('تأكد من الإنترنت - اضغط للإعادة')),
+                      child: ElevatedButton(
+                        onPressed: () => setState(() {}),
+                        child: const Text('تأكد من الإنترنت - اضغط للإعادة'),
+                      ),
                     ),
                   ),
                 );
@@ -233,25 +268,3 @@ class PrayerPageState extends State<PrayerPage> {
   };
 
   @override
-  void initState() {
-    super.initState();
-    loadTimes();
-  }
-
-  Future<void> loadTimes() async {
-    setState(() => loading = true);
-    final info = cities[city]!;
-    final prefs = await SharedPreferences.getInstance();
-    try {
-      final uri = Uri.https('https://aladhan.com', '/v1/timingsByCity', {
-        'city': info[1],
-        'country': info[2],
-        'method': '8',
-      });
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
-      if (res.statusCode == 200) {
-        final d = json.decode(res.body)['data'];
-        final t = d['timings'];
-        final parsed = {
-          'الفجر': fmt(t['Fajr']),
-          'الشروق': fmt(t['Sunrise']),
