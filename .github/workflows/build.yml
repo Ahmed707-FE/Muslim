@@ -3,30 +3,40 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - run: flutter create muslimapp
-      - run: |
+          cache: true
+
+      - name: Create and Configure Project
+        run: |
+          flutter create --platforms=android muslimapp
           cp pubspec.yaml muslimapp/pubspec.yaml
           for f in Custom custom_main.dart main.dart; do
             if [ -f "$f" ]; then cp "$f" muslimapp/lib/main.dart; fi
           done
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' muslimapp/android/app/src/main/AndroidManifest.xml
-      - working-directory: muslimapp
+
+      - name: Build APK
+        working-directory: muslimapp
         run: |
           flutter pub get
-          flutter build apk --release
-      - uses: actions/upload-artifact@v4
+          flutter build apk --release --no-tree-shake-icons
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: Muslim-App-APK
           path: muslimapp/build/app/outputs/flutter-apk/app-release.apk
