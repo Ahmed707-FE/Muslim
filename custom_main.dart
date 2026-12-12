@@ -35,7 +35,7 @@ class MuslimApp extends StatelessWidget {
 }
 
 // ==========================================
-// 1. شاشة الصدقة الجارية
+// 1. شاشة الصدقة الجارية (البداية)
 // ==========================================
 class SadaqaSplashScreen extends StatelessWidget {
   const SadaqaSplashScreen({super.key});
@@ -50,7 +50,7 @@ class SadaqaSplashScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Column(
                 children: [
                   Container(
@@ -61,7 +61,7 @@ class SadaqaSplashScreen extends StatelessWidget {
                     ),
                     child: const Icon(Icons.mosque, size: 40, color: Color(0xFF145338)),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   const Text(
                     'تطبيق مُسلم',
                     style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
@@ -69,7 +69,7 @@ class SadaqaSplashScreen extends StatelessWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
                 decoration: BoxDecoration(
                   color: const Color(0xFF10432D),
                   borderRadius: BorderRadius.circular(20),
@@ -80,28 +80,28 @@ class SadaqaSplashScreen extends StatelessWidget {
                     Text(
                       'صدقة جارية على روح المغفور لهم بإذن الله:',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37)),
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37)),
                     ),
-                    SizedBox(height: 16),
+                    SizedBox(height: 14),
                     Text(
                       'الحاج أحمد أبو عبده\nالأستاذ عماد السلسيلي\nالحاجة عز أحمد عبده\nالحاجة حليمة حسن الكناني',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 20, height: 1.6, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: TextStyle(fontSize: 19, height: 1.6, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
-                    SizedBox(height: 16),
+                    SizedBox(height: 14),
                     Divider(color: Color(0xFFD4AF37), thickness: 0.8),
-                    SizedBox(height: 12),
+                    SizedBox(height: 10),
                     Text(
                       '«اللَّهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ، وَعَافِهِمْ وَاعْفُ عَنْهُمْ، وَأَكْرِمْ نُزُلَهُمْ، وَوَسِّعْ مُدْخَلَهُمْ، وَاغْسِلْهُمْ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِمْ مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الدَّنَسِ، وَأَبْدِلْهُمْ دَاراً خَيْراً مِنْ دَارِهِمْ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِمْ، وَأَدْخِلْهُمُ الْجَنَّةَ، وَأَعِذْهُمْ مِنْ عَذَابِ الْقَبْرِ وَعَذَابِ النَّارِ، اللَّهُمَّ اجْعَلْ هَذَا الْعَمَلَ فِي مِيزَانِ حَسَنَاتِهِمْ يَا أَرْحَمَ الرَّاحِمِينَ»',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 15, height: 1.7, color: Colors.white),
+                      style: TextStyle(fontSize: 14, height: 1.7, color: Colors.white),
                     ),
                   ],
                 ),
               ),
               SizedBox(
                 width: double.infinity,
-                height: 55,
+                height: 54,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFD4AF37),
@@ -131,7 +131,7 @@ class SadaqaSplashScreen extends StatelessWidget {
 }
 
 // ==========================================
-// 2. التنقل السفلي (4 تبويبات)
+// 2. شريط التنقل السفلي (5 أقسام رئيسية)
 // ==========================================
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -148,6 +148,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     AdhkarPage(),
     PrayerTimesPage(),
     AdhanAudioPage(),
+    AsmaAllahPage(),
   ];
 
   @override
@@ -178,7 +179,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           NavigationDestination(
             icon: Icon(Icons.volume_up_outlined),
             selectedIcon: Icon(Icons.volume_up, color: Color(0xFF145338)),
-            label: 'الأذان',
+            label: 'الصوتيات',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.auto_awesome_outlined),
+            selectedIcon: Icon(Icons.auto_awesome, color: Color(0xFF145338)),
+            label: 'الأسماء',
           ),
         ],
       ),
@@ -187,7 +193,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 }
 
 // ==========================================
-// 3. صفحة المصحف المجود (روابط صور سريعة وموثوقة)
+// 3. صفحة المصحف الشريف المجود
 // ==========================================
 class QuranPage extends StatefulWidget {
   const QuranPage({super.key});
@@ -241,7 +247,7 @@ class _QuranPageState extends State<QuranPage> {
 
   String _getPageImageUrl(int pageNumber) {
     final formatted = pageNumber.toString().padLeft(3, '0');
-    return 'https://islam-db.com';
+    return 'https://quran.com';
   }
 
   void _showSurahIndex() {
@@ -262,7 +268,3 @@ class _QuranPageState extends State<QuranPage> {
                     final surah = _surahs[index];
                     return ListTile(
                       title: Text('سورة ${surah['name']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      trailing: Text('صفحة ${surah['page']}'),
-                      onTap: () {
-                        Navigator.pop(context);
-                        _pageController.jumpToPage(surah['page'] - 1);
