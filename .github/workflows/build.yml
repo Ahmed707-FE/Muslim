@@ -23,8 +23,10 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Create Android project
-        run: flutter create --platforms=android .
+      - name: Recreate Android folder
+        run: |
+          rm -rf android
+          flutter create --platforms=android .
 
       - name: Add packages
         run: flutter pub add http audioplayers shared_preferences
