@@ -30,7 +30,6 @@ class MuslimApp extends StatelessWidget {
   }
 }
 
-// ==================== 1. صفحة المغفور لهم ====================
 class SadaqaScreen extends StatelessWidget {
   final bool isFirstLaunch;
   const SadaqaScreen({super.key, this.isFirstLaunch = false});
@@ -127,7 +126,6 @@ class SadaqaScreen extends StatelessWidget {
   }
 }
 
-// ==================== الشاشة الرئيسية ====================
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -163,7 +161,6 @@ class HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// ==================== 2. صفحة المصحف بالتجويد ====================
 class QuranPage extends StatefulWidget {
   const QuranPage({super.key});
   @override
@@ -227,3 +224,9 @@ class QuranPageState extends State<QuranPage> {
     });
   }
 
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF145338),
+        foregroundColor: Colors.white,
