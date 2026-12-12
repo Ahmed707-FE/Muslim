@@ -23,9 +23,11 @@ jobs:
       - name: Create and Configure Project
         run: |
           flutter create --platforms=android muslimapp
-          cp pubspec.yaml muslimapp/pubspec.yaml
-          for f in Custom custom_main.dart main.dart; do
-            if [ -f "$f" ]; then cp "$f" muslimapp/lib/main.dart; fi
+          for p in Pubspec pubspec.yaml pubspec; do
+            if [ -f "$p" ]; then cp "$p" muslimapp/pubspec.yaml; break; fi
+          done
+          for f in Custom Custom.dart custom_main.dart main.dart; do
+            if [ -f "$f" ]; then cp "$f" muslimapp/lib/main.dart; break; fi
           done
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' muslimapp/android/app/src/main/AndroidManifest.xml
 
