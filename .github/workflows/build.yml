@@ -23,19 +23,17 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Recreate Android folder
+      - name: Initialize clean Flutter project
         run: |
-          rm -rf android
+          mkdir temp_app
+          cd temp_app
           flutter create --platforms=android .
-
-      - name: Add packages
-        run: flutter pub add http audioplayers shared_preferences
-
-      - name: Build APK
-        run: flutter build apk --release
+          flutter pub add http audioplayers shared_preferences
+          cp ../lib/main.dart lib/main.dart
+          flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Muslim-App-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: temp_app/build/app/outputs/flutter-apk/app-release.apk
