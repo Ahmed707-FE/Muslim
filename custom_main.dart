@@ -174,7 +174,7 @@ class QuranPageState extends State<QuranPage> {
   final ctrl = PageController();
   int page = 1;
 
-  final List<Map<String, dynamic>> surahs = [
+  final surahs = [
     {'n': 'الفاتحة', 'p': 1}, {'n': 'البقرة', 'p': 2}, {'n': 'آل عمران', 'p': 50},
     {'n': 'النساء', 'p': 77}, {'n': 'المائدة', 'p': 106}, {'n': 'الأنعام', 'p': 128},
     {'n': 'الأعراف', 'p': 151}, {'n': 'الأنفال', 'p': 177}, {'n': 'التوبة', 'p': 187},
@@ -222,3 +222,10 @@ class QuranPageState extends State<QuranPage> {
       final saved = p.getInt('qpage') ?? 1;
       if (mounted) {
         setState(() => page = saved);
+        ctrl.jumpToPage(saved - 1);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
