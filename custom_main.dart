@@ -30,7 +30,7 @@ class MuslimApp extends StatelessWidget {
   }
 }
 
-// ==================== 1. صفحة المغفور لهم (الصدقة الجارية) ====================
+// ==================== 1. صفحة المغفور لهم ====================
 class SadaqaScreen extends StatelessWidget {
   final bool isFirstLaunch;
   const SadaqaScreen({super.key, this.isFirstLaunch = false});
@@ -127,7 +127,7 @@ class SadaqaScreen extends StatelessWidget {
   }
 }
 
-// ==================== الشاشة الرئيسية والتنقل ====================
+// ==================== الشاشة الرئيسية ====================
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -227,3 +227,4 @@ class QuranPageState extends State<QuranPage> {
     });
   }
 
+  @override
