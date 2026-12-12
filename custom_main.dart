@@ -136,7 +136,7 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenState extends State<HomeScreen> {
   int idx = 0;
-  final pages = const [
+  final List<Widget> pages = const [
     QuranPage(),
     AdhkarPage(),
     AudioPage(),
@@ -171,10 +171,10 @@ class QuranPage extends StatefulWidget {
 }
 
 class QuranPageState extends State<QuranPage> {
-  final ctrl = PageController();
+  final PageController ctrl = PageController();
   int page = 1;
 
-  final surahs = [
+  final List<Map<String, dynamic>> surahs = [
     {'n': 'الفاتحة', 'p': 1}, {'n': 'البقرة', 'p': 2}, {'n': 'آل عمران', 'p': 50},
     {'n': 'النساء', 'p': 77}, {'n': 'المائدة', 'p': 106}, {'n': 'الأنعام', 'p': 128},
     {'n': 'الأعراف', 'p': 151}, {'n': 'الأنفال', 'p': 177}, {'n': 'التوبة', 'p': 187},
@@ -227,5 +227,3 @@ class QuranPageState extends State<QuranPage> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
