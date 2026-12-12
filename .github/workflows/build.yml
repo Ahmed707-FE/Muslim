@@ -15,8 +15,25 @@ jobs:
           channel: 'stable'
       - run: |
           flutter create --platforms=android muslimapp
-          cp Pubspec muslimapp/pubspec.yaml
-          cp Custom muslimapp/lib/main.dart
+          cat << 'EOF' > muslimapp/pubspec.yaml
+          name: muslimapp
+          description: Muslim App
+          publish_to: 'none'
+          version: 1.0.0+1
+          environment:
+            sdk: '>=3.0.0 <4.0.0'
+          dependencies:
+            flutter:
+              sdk: flutter
+            http: ^1.2.1
+            audioplayers: ^6.0.0
+            shared_preferences: ^2.2.3
+          flutter:
+            uses-material-design: true
+          EOF
+          for f in Custom Custom.dart custom_main.dart main.dart; do
+            if [ -f "$f" ]; then cp "$f" muslimapp/lib/main.dart; break; fi
+          done
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' muslimapp/android/app/src/main/AndroidManifest.xml
       - working-directory: muslimapp
         run: |
