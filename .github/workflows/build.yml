@@ -30,6 +30,8 @@ jobs:
             if [ -f "$f" ]; then cp "$f" muslimapp/lib/main.dart; break; fi
           done
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' muslimapp/android/app/src/main/AndroidManifest.xml
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' muslimapp/android/app/build.gradle*
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' muslimapp/android/app/build.gradle*
 
       - name: Build APK
         working-directory: muslimapp
