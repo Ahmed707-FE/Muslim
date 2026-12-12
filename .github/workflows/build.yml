@@ -15,18 +15,18 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - run: flutter create muslim_app
+      - run: flutter create muslimapp
       - run: |
-          cp pubspec.yaml muslim_app/pubspec.yaml
+          cp pubspec.yaml muslimapp/pubspec.yaml
           for f in Custom custom_main.dart main.dart; do
-            if [ -f "$f" ]; then cp "$f" muslim_app/lib/main.dart; fi
+            if [ -f "$f" ]; then cp "$f" muslimapp/lib/main.dart; fi
           done
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' muslim_app/android/app/src/main/AndroidManifest.xml
-      - working-directory: muslim_app
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' muslimapp/android/app/src/main/AndroidManifest.xml
+      - working-directory: muslimapp
         run: |
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: Muslim-App-APK
-          path: muslim_app/build/app/outputs/flutter-apk/app-release.apk
+          path: muslimapp/build/app/outputs/flutter-apk/app-release.apk
