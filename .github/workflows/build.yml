@@ -2,7 +2,6 @@ name: Build APK
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -24,10 +23,10 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Create Android project files if missing
+      - name: Create Android project
         run: flutter create --platforms=android .
 
-      - name: Add required packages
+      - name: Add packages
         run: flutter pub add http audioplayers shared_preferences
 
       - name: Build APK
