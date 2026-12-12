@@ -26,13 +26,15 @@ jobs:
       - name: Create Flutter Project
         run: flutter create muslim_app
 
-      - name: Copy Custom Files & Permissions
+      - name: Copy Custom Files and Permissions
         run: |
           cp pubspec.yaml muslim_app/pubspec.yaml
-          cp custom_main.dart muslim_app/lib/main.dart || cp Custom muslim_app/lib/main.dart || cp main.dart muslim_app/lib/main.dart
+          if [ -f "Custom" ]; then cp Custom muslim_app/lib/main.dart; fi
+          if [ -f "custom_main.dart" ]; then cp custom_main.dart muslim_app/lib/main.dart; fi
+          if [ -f "main.dart" ]; then cp main.dart muslim_app/lib/main.dart; fi
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' muslim_app/android/app/src/main/AndroidManifest.xml
 
-      - name: Get Dependencies & Build APK
+      - name: Get Dependencies and Build APK
         working-directory: muslim_app
         run: |
           flutter pub get
