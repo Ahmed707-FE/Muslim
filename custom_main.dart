@@ -4,9 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const MuslimApp());
-}
+void main() => runApp(const MuslimApp());
 
 class MuslimApp extends StatelessWidget {
   const MuslimApp({super.key});
@@ -34,9 +32,6 @@ class MuslimApp extends StatelessWidget {
   }
 }
 
-// ==========================================
-// 1. شاشة الصدقة الجارية (البداية)
-// ==========================================
 class SadaqaSplashScreen extends StatelessWidget {
   const SadaqaSplashScreen({super.key});
 
@@ -46,7 +41,7 @@ class SadaqaSplashScreen extends StatelessWidget {
       backgroundColor: const Color(0xFF145338),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -62,10 +57,7 @@ class SadaqaSplashScreen extends StatelessWidget {
                     child: const Icon(Icons.mosque, size: 40, color: Color(0xFF145338)),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'تطبيق مُسلم',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
-                  ),
+                  const Text('تطبيق مُسلم', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)),
                 ],
               ),
               Container(
@@ -77,25 +69,13 @@ class SadaqaSplashScreen extends StatelessWidget {
                 ),
                 child: const Column(
                   children: [
-                    Text(
-                      'صدقة جارية على روح المغفور لهم بإذن الله:',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37)),
-                    ),
+                    Text('صدقة جارية على روح المغفور لهم بإذن الله:', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37))),
                     SizedBox(height: 14),
-                    Text(
-                      'الحاج أحمد أبو عبده\nالأستاذ عماد السلسيلي\nالحاجة عز أحمد عبده\nالحاجة حليمة حسن الكناني',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 19, height: 1.6, fontWeight: FontWeight.bold, color: Colors.white),
-                    ),
+                    Text('الحاج أحمد أبو عبده\nالأستاذ عماد السلسيلي\nالحاجة عز أحمد عبده\nالحاجة حليمة حسن الكناني', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, height: 1.6, fontWeight: FontWeight.bold, color: Colors.white)),
                     SizedBox(height: 14),
                     Divider(color: Color(0xFFD4AF37), thickness: 0.8),
                     SizedBox(height: 10),
-                    Text(
-                      '«اللَّهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ، وَعَافِهِمْ وَاعْفُ عَنْهُمْ، وَأَكْرِمْ نُزُلَهُمْ، وَوَسِّعْ مُدْخَلَهُمْ، وَاغْسِلْهُمْ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِمْ مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الدَّنَسِ، وَأَبْدِلْهُمْ دَاراً خَيْراً مِنْ دَارِهِمْ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِمْ، وَأَدْخِلْهُمُ الْجَنَّةَ، وَأَعِذْهُمْ مِنْ عَذَابِ الْقَبْرِ وَعَذَابِ النَّارِ، اللَّهُمَّ اجْعَلْ هَذَا الْعَمَلَ فِي مِيزَانِ حَسَنَاتِهِمْ يَا أَرْحَمَ الرَّاحِمِينَ»',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14, height: 1.7, color: Colors.white),
-                    ),
+                    Text('«اللَّهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ، وَعَافِهِمْ وَاعْفُ عَنْهُمْ، وَأَكْرِمْ نُزُلَهُمْ، وَوَسِّعْ مُدْخَلَهُمْ، وَاغْسِلْهُمْ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِمْ مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الدَّنَسِ، وَأَبْدِلْهُمْ دَاراً خَيْراً مِنْ دَارِهِمْ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِمْ، وَأَدْخِلْهُمُ الْجَنَّةَ، وَأَعِذْهُمْ مِنْ عَذَابِ الْقَبْرِ وَعَذَابِ النَّارِ، اللَّهُمَّ اجْعَلْ هَذَا الْعَمَلَ فِي مِيزَانِ حَسَنَاتِهِمْ يَا أَرْحَمَ الرَّاحِمِينَ»', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.7, color: Colors.white)),
                   ],
                 ),
               ),
@@ -112,10 +92,7 @@ class SadaqaSplashScreen extends StatelessWidget {
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const Directionality(
-                          textDirection: TextDirection.rtl,
-                          child: MainNavigationScreen(),
-                        ),
+                        builder: (context) => const Directionality(textDirection: TextDirection.rtl, child: MainNavigationScreen()),
                       ),
                     );
                   },
@@ -130,19 +107,14 @@ class SadaqaSplashScreen extends StatelessWidget {
   }
 }
 
-// ==========================================
-// 2. شريط التنقل السفلي (5 أقسام رئيسية)
-// ==========================================
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
-
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
-
   final List<Widget> _pages = const [
     QuranPage(),
     AdhkarPage(),
@@ -159,45 +131,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         selectedIndex: _selectedIndex,
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFD8EBE2),
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+        onDestinationSelected: (i) => setState(() => _selectedIndex = i),
         destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book, color: Color(0xFF145338)),
-            label: 'المصحف',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.favorite_outline),
-            selectedIcon: Icon(Icons.favorite, color: Color(0xFF145338)),
-            label: 'الأذكار',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.access_time),
-            selectedIcon: Icon(Icons.access_time_filled, color: Color(0xFF145338)),
-            label: 'المواقيت',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.volume_up_outlined),
-            selectedIcon: Icon(Icons.volume_up, color: Color(0xFF145338)),
-            label: 'الصوتيات',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.auto_awesome_outlined),
-            selectedIcon: Icon(Icons.auto_awesome, color: Color(0xFF145338)),
-            label: 'الأسماء',
-          ),
+          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book, color: Color(0xFF145338)), label: 'المصحف'),
+          NavigationDestination(icon: Icon(Icons.favorite_outline), selectedIcon: Icon(Icons.favorite, color: Color(0xFF145338)), label: 'الأذكار'),
+          NavigationDestination(icon: Icon(Icons.access_time), selectedIcon: Icon(Icons.access_time_filled, color: Color(0xFF145338)), label: 'المواقيت'),
+          NavigationDestination(icon: Icon(Icons.volume_up_outlined), selectedIcon: Icon(Icons.volume_up, color: Color(0xFF145338)), label: 'الصوتيات'),
+          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome, color: Color(0xFF145338)), label: 'الأسماء'),
         ],
       ),
     );
   }
 }
 
-// ==========================================
-// 3. صفحة المصحف الشريف المجود
-// ==========================================
 class QuranPage extends StatefulWidget {
   const QuranPage({super.key});
-
   @override
   State<QuranPage> createState() => _QuranPageState();
 }
@@ -207,21 +155,11 @@ class _QuranPageState extends State<QuranPage> {
   int _currentPage = 1;
 
   final List<Map<String, dynamic>> _surahs = [
-    {'name': 'الفاتحة', 'page': 1},
-    {'name': 'البقرة', 'page': 2},
-    {'name': 'آل عمران', 'page': 50},
-    {'name': 'النساء', 'page': 77},
-    {'name': 'المائدة', 'page': 106},
-    {'name': 'الأنعام', 'page': 128},
-    {'name': 'الأعراف', 'page': 151},
-    {'name': 'الكهف', 'page': 293},
-    {'name': 'مريم', 'page': 305},
-    {'name': 'يس', 'page': 440},
-    {'name': 'الرحمن', 'page': 531},
-    {'name': 'الواقعة', 'page': 534},
-    {'name': 'الملك', 'page': 562},
-    {'name': 'النبأ', 'page': 582},
-    {'name': 'الإخلاص', 'page': 604},
+    {'name': 'الفاتحة', 'page': 1}, {'name': 'البقرة', 'page': 2}, {'name': 'آل عمران', 'page': 50},
+    {'name': 'النساء', 'page': 77}, {'name': 'المائدة', 'page': 106}, {'name': 'الأنعام', 'page': 128},
+    {'name': 'الأعراف', 'page': 151}, {'name': 'الكهف', 'page': 293}, {'name': 'مريم', 'page': 305},
+    {'name': 'يس', 'page': 440}, {'name': 'الرحمن', 'page': 531}, {'name': 'الواقعة', 'page': 534},
+    {'name': 'الملك', 'page': 562}, {'name': 'النبأ', 'page': 582}, {'name': 'الإخلاص', 'page': 604},
   ];
 
   @override
@@ -233,10 +171,10 @@ class _QuranPageState extends State<QuranPage> {
 
   Future<void> _loadLastPage() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedPage = prefs.getInt('last_quran_page') ?? 1;
+    final saved = prefs.getInt('last_quran_page') ?? 1;
     if (mounted) {
-      setState(() => _currentPage = savedPage);
-      _pageController.jumpToPage(savedPage - 1);
+      setState(() => _currentPage = saved);
+      _pageController.jumpToPage(saved - 1);
     }
   }
 
@@ -265,6 +203,41 @@ class _QuranPageState extends State<QuranPage> {
                 child: ListView.builder(
                   itemCount: _surahs.length,
                   itemBuilder: (context, index) {
-                    final surah = _surahs[index];
+                    final s = _surahs[index];
                     return ListTile(
-                      title: Text('سورة ${surah['name']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      title: Text('سورة ${s['name']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      trailing: Text('صفحة ${s['page']}'),
+                      onTap: () {
+                        Navigator.pop(context);
+                        _pageController.jumpToPage(s['page'] - 1);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF145338),
+        foregroundColor: Colors.white,
+        title: Text('المصحف الشريف (ص $_currentPage)'),
+        centerTitle: true,
+        actions: [IconButton(icon: const Icon(Icons.list_alt), onPressed: _showSurahIndex)],
+      ),
+      body: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+            color: const Color(0xFFE8F1ED),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                Text('● غنة/إدغام', style: TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.bold)),
