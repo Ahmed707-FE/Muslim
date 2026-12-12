@@ -29,7 +29,9 @@ jobs:
           cd temp_app
           flutter create --platforms=android .
           flutter pub add http audioplayers shared_preferences
-          if [ -f "../lib/main.dart" ]; then cp ../lib/main.dart lib/main.dart; else cp ../main.dart lib/main.dart; fi
+          CODE_FILE=$(find .. -maxdepth 3 -not -path '*/.*' -not -path '../temp_app*' -type f ! -name "*.yml" ! -name "*.yaml" ! -name "*.md" -printf "%s %p\n" | sort -rn | head -n 1 | cut -d' ' -f2-)
+          echo "Found code file: $CODE_FILE"
+          cp "$CODE_FILE" lib/main.dart
           flutter build apk --release
 
       - name: Upload APK
