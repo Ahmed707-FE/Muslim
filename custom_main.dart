@@ -160,7 +160,6 @@ class HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
 class QuranPage extends StatefulWidget {
   const QuranPage({super.key});
   @override
@@ -230,3 +229,160 @@ class QuranPageState extends State<QuranPage> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF145338),
         foregroundColor: Colors.white,
+        title: Text('المصحف بالتجويد (ص $page)'),
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.volunteer_activism, color: Color(0xFFD4AF37)),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (c) => const Directionality(
+                textDirection: TextDirection.rtl,
+                child: SadaqaScreen(isFirstLaunch: false),
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.list),
+            onPressed: () => showModalBottomSheet(
+              context: context,
+              builder: (ctx) => Directionality(
+                textDirection: TextDirection.rtl,
+                child: ListView.separated(
+                  itemCount: surahs.length,
+                  separatorBuilder: (c, i) => const Divider(height: 1),
+                  itemBuilder: (c, i) {
+                    final s = surahs.elementAt(i);
+                    return ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: const Color(0xFF145338),
+                        foregroundColor: Colors.white,
+                        child: Text('${i + 1}', style: const TextStyle(fontSize: 12)),
+                      ),
+                      title: Text('سورة ${s['n']}',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                      trailing: Text('ص ${s['p']}'),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        ctrl.jumpToPage((s['p'] as int) - 1);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+          )
+        ],
+      ),
+      body: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+            color: const Color(0xFFE8F1ED),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                Text('● غنة', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 12)),
+                Text('● مد لازم', style: TextStyle(color: Color(0xFF8B0000), fontWeight: FontWeight.bold, fontSize: 12)),
+                Text('● مد فرعي', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12)),
+                Text('● قلقلة', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 12)),
+                Text('● إدغام/إخفاء', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 12)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: PageView.builder(
+              controller: ctrl,
+              itemCount: 604,
+              onPageChanged: (i) {
+                setState(() => page = i + 1);
+                SharedPreferences.getInstance().then((p) => p.setInt('qpage', i + 1));
+              },
+              itemBuilder: (ctx, i) {
+                final pageNum = (i + 1).toString().padLeft(3, '0');
+                final host = ['raw', 'githubusercontent', 'com'].join('.');
+                final imgUrl = Uri.https(
+                  host,
+                  '/GovarJabbar/Quran-PNG/master/$pageNum.png',
+                ).toString();
+                return InteractiveViewer(
+                  minScale: 1.0,
+                  maxScale: 3.0,
+                  child: Center(
+                    child: Image.network(
+                      imgUrl,
+                      fit: BoxFit.contain,
+                      loadingBuilder: (c, child, prog) => prog == null
+                          ? child
+                          : const Center(child: CircularProgressIndicator()),
+                      errorBuilder: (c, e, s) => Center(
+                        child: ElevatedButton(
+                          onPressed: () => setState(() {}),
+                          child: const Text('تأكد من الإنترنت - اضغط للإعادة'),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AdhkarPage extends StatefulWidget {
+  const AdhkarPage({super.key});
+  @override
+  State<AdhkarPage> createState() => AdhkarPageState();
+}
+
+class AdhkarPageState extends State<AdhkarPage> {
+  String selectedCategory = 'أذكار الصباح';
+
+  final Map<String, List<Map<String, dynamic>>> adhkarData = {
+    'أذكار الصباح': [
+      {
+        'text': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.',
+        'count': 1,
+        'current': 1,
+      },
+      {
+        'text': 'بِسْمِ اللهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.',
+        'count': 3,
+        'current': 3,
+      },
+      {
+        'text': 'رَضِيتُ بِاللهِ رَبَّاً، وَبِالإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ نَبِيَّاً.',
+        'count': 3,
+        'current': 3,
+      },
+      {
+        'text': 'سُبْحَانَ اللهِ وَبِحَمْدِهِ.',
+        'count': 100,
+        'current': 100,
+      },
+    ],
+    'أذكار المساء': [
+      {
+        'text': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.',
+        'count': 1,
+        'current': 1,
+      },
+      {
+        'text': 'أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.',
+        'count': 3,
+        'current': 3,
+      },
+      {
+        'text': 'أَسْتَغْفِرُ اللهَ وَأَتُوبُ إِلَيْهِ.',
+        'count': 100,
+        'current': 100,
+      },
+    ],
+    'أذكار بعد الصلاة': [
+      {
