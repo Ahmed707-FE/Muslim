@@ -1,4 +1,4 @@
-name: Build Muslim APK
+name: Build Muslim App APK
 
 on:
   push:
@@ -8,46 +8,38 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'zulu'
+          distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.29.0'
           channel: 'stable'
-          cache: true
 
-      - name: Build Muslim App
+      - name: Create Flutter Project
+        run: flutter create muslim_app
+
+      - name: Copy Custom Files & Permissions
         run: |
-          flutter create /tmp/clean_app --platforms=android
-          if [ -f "lib/custom_main.dart" ]; then
-            cp lib/custom_main.dart /tmp/clean_app/lib/main.dart
-          elif [ -f "custom_main.dart" ]; then
-            cp custom_main.dart /tmp/clean_app/lib/main.dart
-          elif [ -f "lib/main.dart" ]; then
-            cp lib/main.dart /tmp/clean_app/lib/main.dart
-          elif [ -f "main.dart" ]; then
-            cp main.dart /tmp/clean_app/lib/main.dart
-          fi
-          cd /tmp/clean_app
-          flutter pub add http audioplayers
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          cp pubspec.yaml muslim_app/pubspec.yaml
+          cp custom_main.dart muslim_app/lib/main.dart || cp Custom muslim_app/lib/main.dart || cp main.dart muslim_app/lib/main.dart
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' muslim_app/android/app/src/main/AndroidManifest.xml
+
+      - name: Get Dependencies & Build APK
+        working-directory: muslim_app
+        run: |
           flutter pub get
-          flutter build apk --release --no-tree-shake-icons
-          mkdir -p $GITHUB_WORKSPACE/output
-          cp build/app/outputs/flutter-apk/app-release.apk $GITHUB_WORKSPACE/output/
+          flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
-          path: output/app-release.apk
+          name: Muslim-App-APK
+          path: muslim_app/build/app/outputs/flutter-apk/app-release.apk
