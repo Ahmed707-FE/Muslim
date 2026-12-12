@@ -29,7 +29,7 @@ jobs:
           cd temp_app
           flutter create --platforms=android .
           flutter pub add http audioplayers shared_preferences
-          cp ../lib/main.dart lib/main.dart
+          if [ -f "../lib/main.dart" ]; then cp ../lib/main.dart lib/main.dart; else cp ../main.dart lib/main.dart; fi
           flutter build apk --release
 
       - name: Upload APK
