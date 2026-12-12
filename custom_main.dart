@@ -222,9 +222,3 @@ class QuranPageState extends State<QuranPage> {
       final saved = p.getInt('qpage') ?? 1;
       if (mounted) {
         setState(() => page = saved);
-        ctrl.jumpToPage(saved - 1);
-      }
-    });
-  }
-
-  @override
