@@ -9,39 +9,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-
-      - name: Create Flutter Project
-        run: flutter create muslim_app
-
-      - name: Copy Custom Files and Permissions
-        run: |
+      - run: flutter create muslim_app
+      - run: |
           cp pubspec.yaml muslim_app/pubspec.yaml
-          if [ -f "Custom" ]; then cp Custom muslim_app/lib/main.dart; fi
-          if [ -f "custom_main.dart" ]; then cp custom_main.dart muslim_app/lib/main.dart; fi
-          if [ -f "main.dart" ]; then cp main.dart muslim_app/lib/main.dart; fi
+          for f in Custom custom_main.dart main.dart; do
+            if [ -f "$f" ]; then cp "$f" muslim_app/lib/main.dart; fi
+          done
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' muslim_app/android/app/src/main/AndroidManifest.xml
-
-      - name: Get Dependencies and Build APK
-        working-directory: muslim_app
+      - working-directory: muslim_app
         run: |
           flutter pub get
           flutter build apk --release
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: Muslim-App-APK
           path: muslim_app/build/app/outputs/flutter-apk/app-release.apk
