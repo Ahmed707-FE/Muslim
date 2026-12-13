@@ -1,165 +1,79 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:audioplayers/audioplayers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:audioplayers/audioplayers.dart';
 
-void main() => runApp(const MuslimApp());
+void main() {
+  runApp(const MuslimApp());
+}
 
 class MuslimApp extends StatelessWidget {
   const MuslimApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'تطبيق مُسلم',
+      title: 'مسلم',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primaryColor: const Color(0xFF145338),
-        scaffoldBackgroundColor: const Color(0xFFF3F6F4),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF145338),
-          primary: const Color(0xFF145338),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF145338)),
         useMaterial3: true,
       ),
       home: const Directionality(
         textDirection: TextDirection.rtl,
-        child: SadaqaScreen(isFirstLaunch: true),
+        child: MainNavigationScreen(),
       ),
     );
   }
 }
 
-class SadaqaScreen extends StatelessWidget {
-  final bool isFirstLaunch;
-  const SadaqaScreen({super.key, this.isFirstLaunch = false});
+class MainNavigationScreen extends StatefulWidget {
+  const MainNavigationScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF145338),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Column(
-                children: [
-                  SizedBox(height: 10),
-                  Icon(Icons.mosque, size: 55, color: Color(0xFFD4AF37)),
-                  SizedBox(height: 8),
-                  Text('تطبيق مُسلم',
-                      style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white)),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10432D),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFD4AF37), width: 1.5),
-                ),
-                child: const Column(
-                  children: [
-                    Text('صدقة جارية على روح المغفور لهم بإذن الله:',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFD4AF37))),
-                    SizedBox(height: 12),
-                    Text(
-                        'الحاج أحمد أبو عبده\nالأستاذ عماد السلسيلي\nالحاجة عز أحمد عبده\nالحاجة حليمة حسن الكناني',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 19,
-                            height: 1.6,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white)),
-                    Divider(color: Color(0xFFD4AF37), height: 24),
-                    Text(
-                        '«اللَّهُمَّ اغْفِرْ لَهُمْ وَارْحَمْهُمْ، وَعَافِهِمْ وَاعْفُ عَنْهُمْ، وَأَكْرِمْ نُزُلَهُمْ، وَوَسِّعْ مُدْخَلَهُمْ، وَاغْسِلْهُمْ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِمْ مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الدَّنَسِ، وَأَدْخِلْهُمُ الْجَنَّةَ، وَأَعِذْهُمْ مِنْ عَذَابِ الْقَبْرِ وَعَذَابِ النَّارِ»',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 14, height: 1.7, color: Colors.white)),
-                  ],
-                ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD4AF37),
-                    foregroundColor: const Color(0xFF145338),
-                  ),
-                  onPressed: () {
-                    if (isFirstLaunch) {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (c) => const Directionality(
-                            textDirection: TextDirection.rtl,
-                            child: HomeScreen(),
-                          ),
-                        ),
-                      );
-                    } else {
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: Text(
-                      isFirstLaunch ? 'آمين - دخول التطبيق' : 'آمين - رجوع',
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-  @override
-  State<HomeScreen> createState() => HomeScreenState();
-}
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  int _currentIndex = 0;
 
-class HomeScreenState extends State<HomeScreen> {
-  int idx = 0;
-  final List<Widget> pages = const [
+  final List<Widget> _pages = const [
     QuranPage(),
     AdhkarPage(),
-    AudioPage(),
-    PrayerPage(),
-    AsmaPage(),
+    TasbihPage(),
+    PrayerTimesPage(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: idx, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: idx,
-        onDestinationSelected: (i) => setState(() => idx = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.menu_book), label: 'المصحف'),
-          NavigationDestination(icon: Icon(Icons.favorite), label: 'الأذكار'),
-          NavigationDestination(icon: Icon(Icons.headphones), label: 'الصوتيات'),
-          NavigationDestination(icon: Icon(Icons.access_time), label: 'المواقيت'),
-          NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'الأسماء'),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _pages,
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: const Color(0xFF145338),
+        selectedItemColor: const Color(0xFFD4AF37),
+        unselectedItemColor: Colors.white70,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.menu_book), label: 'المصحف'),
+          BottomNavigationBarItem(icon: Icon(Icons.wb_sunny), label: 'الأذكار'),
+          BottomNavigationBarItem(icon: Icon(Icons.fingerprint), label: 'السبحة'),
+          BottomNavigationBarItem(icon: Icon(Icons.access_time_filled), label: 'الصلاة والقبلة'),
         ],
       ),
     );
   }
 }
+
+// ==================== 1. صفحة المصحف بالتجويد والصوت ====================
 class QuranPage extends StatefulWidget {
   const QuranPage({super.key});
   @override
@@ -168,7 +82,9 @@ class QuranPage extends StatefulWidget {
 
 class QuranPageState extends State<QuranPage> {
   final PageController ctrl = PageController();
+  final AudioPlayer _player = AudioPlayer();
   int page = 1;
+  bool isPlaying = false;
 
   final List<Map<String, dynamic>> surahs = [
     {'n': 'الفاتحة', 'p': 1}, {'n': 'البقرة', 'p': 2}, {'n': 'آل عمران', 'p': 50},
@@ -221,6 +137,27 @@ class QuranPageState extends State<QuranPage> {
         ctrl.jumpToPage(saved - 1);
       }
     });
+    _player.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => isPlaying = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggleAudio() async {
+    if (isPlaying) {
+      await _player.pause();
+      setState(() => isPlaying = false);
+    } else {
+      final pStr = page.toString().padLeft(3, '0');
+      await _player.play(UrlSource('https://mp3quran.net'));
+      setState(() => isPlaying = true);
+    }
   }
 
   @override
@@ -232,18 +169,22 @@ class QuranPageState extends State<QuranPage> {
         title: Text('المصحف بالتجويد (ص $page)'),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.volunteer_activism, color: Color(0xFFD4AF37)),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (c) => const Directionality(
-                textDirection: TextDirection.rtl,
-                child: SadaqaScreen(isFirstLaunch: false),
+          icon: Icon(isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled, size: 30),
+          onPressed: _toggleAudio,
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.volunteer_activism, color: Color(0xFFD4AF37)),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (c) => const Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: SadaqaScreen(),
+                ),
               ),
             ),
           ),
-        ),
-        actions: [
           IconButton(
             icon: const Icon(Icons.list),
             onPressed: () => showModalBottomSheet(
@@ -254,7 +195,7 @@ class QuranPageState extends State<QuranPage> {
                   itemCount: surahs.length,
                   separatorBuilder: (c, i) => const Divider(height: 1),
                   itemBuilder: (c, i) {
-                    final s = surahs.elementAt(i);
+                    final s = surahs[i];
                     return ListTile(
                       leading: CircleAvatar(
                         backgroundColor: const Color(0xFF145338),
@@ -297,92 +238,7 @@ class QuranPageState extends State<QuranPage> {
               controller: ctrl,
               itemCount: 604,
               onPageChanged: (i) {
-                setState(() => page = i + 1);
-                SharedPreferences.getInstance().then((p) => p.setInt('qpage', i + 1));
-              },
-              itemBuilder: (ctx, i) {
-                final pageNum = (i + 1).toString().padLeft(3, '0');
-                final host = ['raw', 'githubusercontent', 'com'].join('.');
-                final imgUrl = Uri.https(
-                  host,
-                  '/GovarJabbar/Quran-PNG/master/$pageNum.png',
-                ).toString();
-                return InteractiveViewer(
-                  minScale: 1.0,
-                  maxScale: 3.0,
-                  child: Center(
-                    child: Image.network(
-                      imgUrl,
-                      fit: BoxFit.contain,
-                      loadingBuilder: (c, child, prog) => prog == null
-                          ? child
-                          : const Center(child: CircularProgressIndicator()),
-                      errorBuilder: (c, e, s) => Center(
-                        child: ElevatedButton(
-                          onPressed: () => setState(() {}),
-                          child: const Text('تأكد من الإنترنت - اضغط للإعادة'),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class AdhkarPage extends StatefulWidget {
-  const AdhkarPage({super.key});
-  @override
-  State<AdhkarPage> createState() => AdhkarPageState();
-}
-
-class AdhkarPageState extends State<AdhkarPage> {
-  String selectedCategory = 'أذكار الصباح';
-
-  final Map<String, List<Map<String, dynamic>>> adhkarData = {
-    'أذكار الصباح': [
-      {
-        'text': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.',
-        'count': 1,
-        'current': 1,
-      },
-      {
-        'text': 'بِسْمِ اللهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.',
-        'count': 3,
-        'current': 3,
-      },
-      {
-        'text': 'رَضِيتُ بِاللهِ رَبَّاً، وَبِالإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ نَبِيَّاً.',
-        'count': 3,
-        'current': 3,
-      },
-      {
-        'text': 'سُبْحَانَ اللهِ وَبِحَمْدِهِ.',
-        'count': 100,
-        'current': 100,
-      },
-    ],
-    'أذكار المساء': [
-      {
-        'text': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَـهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.',
-        'count': 1,
-        'current': 1,
-      },
-      {
-        'text': 'أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.',
-        'count': 3,
-        'current': 3,
-      },
-      {
-        'text': 'أَسْتَغْفِرُ اللهَ وَأَتُوبُ إِلَيْهِ.',
-        'count': 100,
-        'current': 100,
-      },
-    ],
-    'أذكار بعد الصلاة': [
-      {
+                if (isPlaying) {
+                  _player.stop();
+                  setState(() => isPlaying = false);
+                }
