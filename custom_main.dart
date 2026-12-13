@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'dart:html' as html;
 
 void main() {
   runApp(const MuslimApp());
@@ -81,18 +83,18 @@ class HomePage extends StatelessWidget {
               mainAxisSpacing: 12,
               childAspectRatio: 1.25,
               children: [
-                menuItem(context, 'القرآن الكريم', Icons.menu_book,
-                    const QuranPage()),
-                menuItem(context, 'الأذكار', Icons.spa,
-                    const AdhkarPage()),
-                menuItem(context, 'الأدعية', Icons.volunteer_activism,
-                    const DuaPage()),
-                menuItem(context, 'المسبحة', Icons.circle,
-                    const TasbeehPage()),
-                menuItem(context, 'مواقيت الصلاة', Icons.mosque,
-                    const PrayerPage()),
-                menuItem(context, 'صدقة جارية', Icons.favorite,
-                    const CharityPage()),
+                menuItem(context, 'القرآن الكريم',
+                    Icons.menu_book, const QuranPage()),
+                menuItem(context, 'الأذكار',
+                    Icons.spa, const AdhkarPage()),
+                menuItem(context, 'الأدعية',
+                    Icons.volunteer_activism, const DuaPage()),
+                menuItem(context, 'المسبحة',
+                    Icons.circle, const TasbeehPage()),
+                menuItem(context, 'مواقيت الصلاة',
+                    Icons.mosque, const PrayerPage()),
+                menuItem(context, 'صدقة جارية',
+                    Icons.favorite, const CharityPage()),
               ],
             ),
           ],
@@ -101,8 +103,8 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget menuItem(BuildContext context, String title, IconData icon,
-      Widget page) {
+  Widget menuItem(BuildContext context, String title,
+      IconData icon, Widget page) {
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: () => Navigator.push(
@@ -122,7 +124,8 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: 10),
             Text(title,
                 style: const TextStyle(
-                    color: cream, fontWeight: FontWeight.bold)),
+                    color: cream,
+                    fontWeight: FontWeight.bold)),
           ],
         ),
       ),
@@ -134,7 +137,11 @@ class BasePage extends StatelessWidget {
   final String title;
   final Widget child;
 
-  const BasePage({super.key, required this.title, required this.child});
+  const BasePage({
+    super.key,
+    required this.title,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -145,59 +152,276 @@ class BasePage extends StatelessWidget {
   }
 }
 
-class QuranPage extends StatelessWidget {
+// القرآن الكريم من مصدر إلكتروني
+class QuranPage extends StatefulWidget {
   const QuranPage({super.key});
 
-  static const surahs = [
-    'الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام',
-    'الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد',
-    'إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه',
-    'الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء',
-    'النمل','القصص','العنكبوت','الروم','لقمان','السجدة',
-    'الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر',
-    'غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية',
-    'الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات',
-    'الطور','النجم','القمر','الرحمن','الواقعة','الحديد',
-    'المجادلة','الحشر','الممتحنة','الصف','الجمعة',
-    'المنافقون','التغابن','الطلاق','التحريم','الملك',
-    'القلم','الحاقة','المعارج','نوح','الجن','المزمل',
-    'المدثر','القيامة','الإنسان','المرسلات','النبأ',
-    'النازعات','عبس','التكوير','الانفطار','المطففين',
-    'الانشقاق','البروج','الطارق','الأعلى','الغاشية',
-    'الفجر','البلد','الشمس','الليل','الضحى','الشرح',
-    'التين','العلق','القدر','البينة','الزلزلة','العاديات',
-    'القارعة','التكاثر','العصر','الهمزة','الفيل','قريش',
-    'الماعون','الكوثر','الكافرون','النصر','المسد',
-    'الإخلاص','الفلق','الناس'
-  ];
+  @override
+  State<QuranPage> createState() => _QuranPageState();
+}
+
+class _QuranPageState extends State<QuranPage> {
+  List surahs = [];
+  bool loading = true;
+  String error = '';
+
+  @override
+  void initState() {
+    super.initState();
+    loadSurahs();
+  }
+
+  Future<void> loadSurahs() async {
+    try {
+      final response = await html.HttpRequest.getString(
+        'https://api.alquran.cloud/v1/surah',
+      );
+      final data = jsonDecode(response);
+      if (data['code'] == 200) {
+        setState(() {
+          surahs = data['data'];
+          loading = false;
+        });
+      } else {
+        throw Exception('تعذر تحميل السور');
+      }
+    } catch (e) {
+      setState(() {
+        loading = false;
+        error = 'تعذر الاتصال بالمصدر. تأكد من الإنترنت وحاول مرة أخرى.';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return BasePage(
       title: 'القرآن الكريم',
-      child: ListView.builder(
-        itemCount: surahs.length,
-        itemBuilder: (context, index) => Card(
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: green,
-              child: Text('${index + 1}',
-                  style: const TextStyle(color: gold)),
-            ),
-            title: Text('سورة ${surahs[index]}',
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: green)),
-            trailing: const Icon(Icons.arrow_back_ios, color: gold),
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('سيتم تجهيز المصحف لسورة ${surahs[index]}'),
+      child: loading
+          ? const Center(
+              child: CircularProgressIndicator(color: gold))
+          : error.isNotEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.wifi_off,
+                          color: green, size: 45),
+                      const SizedBox(height: 15),
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Text(error,
+                            textAlign: TextAlign.center),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            loading = true;
+                            error = '';
+                          });
+                          loadSurahs();
+                        },
+                        child: const Text('إعادة المحاولة'),
+                      ),
+                    ],
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: surahs.length,
+                  itemBuilder: (context, index) {
+                    final surah = surahs[index];
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: green,
+                          child: Text('${surah['number']}',
+                              style: const TextStyle(color: gold)),
+                        ),
+                        title: Text(
+                          'سورة ${surah['name']}',
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: green,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${surah['numberOfAyahs']} آية',
+                          textDirection: TextDirection.rtl,
+                        ),
+                        trailing: const Icon(
+                          Icons.arrow_back_ios,
+                          color: gold,
+                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => SurahReader(
+                                number: surah['number'],
+                                name: surah['name'],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
-          ),
-        ),
+    );
+  }
+}
+
+class SurahReader extends StatefulWidget {
+  final int number;
+  final String name;
+
+  const SurahReader({
+    super.key,
+    required this.number,
+    required this.name,
+  });
+
+  @override
+  State<SurahReader> createState() => _SurahReaderState();
+}
+
+class _SurahReaderState extends State<SurahReader> {
+  List verses = [];
+  bool loading = true;
+  String error = '';
+
+  @override
+  void initState() {
+    super.initState();
+    loadVerses();
+  }
+
+  Future<void> loadVerses() async {
+    try {
+      final response = await html.HttpRequest.getString(
+        'https://api.alquran.cloud/v1/surah/${widget.number}/quran-uthmani',
+      );
+      final data = jsonDecode(response);
+
+      if (data['code'] == 200) {
+        setState(() {
+          verses = data['data']['ayahs'];
+          loading = false;
+        });
+      } else {
+        throw Exception('تعذر تحميل الآيات');
+      }
+    } catch (e) {
+      setState(() {
+        loading = false;
+        error = 'تعذر تحميل السورة. حاول مرة أخرى.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: cream,
+      appBar: AppBar(
+        title: Text('سورة ${widget.name}'),
       ),
+      body: loading
+          ? const Center(
+              child: CircularProgressIndicator(color: gold))
+          : error.isNotEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(error),
+                      const SizedBox(height: 15),
+                      ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            loading = true;
+                            error = '';
+                          });
+                          loadVerses();
+                        },
+                        child: const Text('إعادة المحاولة'),
+                      ),
+                    ],
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(18),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: green,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: gold, width: 2),
+                      ),
+                      child: Column(
+                        children: [
+                          const Text(
+                            'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: gold,
+                              fontSize: 23,
+                              height: 2,
+                            ),
+                          ),
+                          const Divider(color: gold),
+                          Text(
+                            'سورة ${widget.name}',
+                            style: const TextStyle(
+                              color: cream,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFCF3),
+                        border: Border.all(
+                          color: gold,
+                          width: 1.5,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        textDirection: TextDirection.rtl,
+                        spacing: 5,
+                        runSpacing: 12,
+                        children: verses.map((ayah) {
+                          return Text(
+                            '${ayah['text']} ۞',
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(
+                              fontSize: 23,
+                              height: 2.1,
+                              color: green,
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'تم تحميل نص السورة من المصدر الإلكتروني.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: green),
+                    ),
+                  ],
+                ),
     );
   }
 }
@@ -245,6 +469,7 @@ class DuaPage extends StatelessWidget {
 
 class DhikrCard extends StatelessWidget {
   final String text;
+
   const DhikrCard({super.key, required this.text});
 
   @override
@@ -291,8 +516,10 @@ class _TasbeehPageState extends State<TasbeehPage> {
             const SizedBox(height: 25),
             Text('$count',
                 style: const TextStyle(
-                    color: green, fontSize: 65,
-                    fontWeight: FontWeight.bold)),
+                  color: green,
+                  fontSize: 65,
+                  fontWeight: FontWeight.bold,
+                )),
             const SizedBox(height: 25),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
