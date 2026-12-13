@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,7 +65,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.menu_book), label: 'المصحف'),
           BottomNavigationBarItem(icon: Icon(Icons.wb_sunny), label: 'الأذكار'),
           BottomNavigationBarItem(icon: Icon(Icons.fingerprint), label: 'السبحة'),
-          BottomNavigationBarItem(icon: Icon(Icons.access_time_filled), label: 'الصلاة والقبلة'),
+          BottomNavigationBarItem(icon: Icon(Icons.access_time_filled), label: 'الصلاة'),
         ],
       ),
     );
@@ -155,7 +154,8 @@ class QuranPageState extends State<QuranPage> {
       setState(() => isPlaying = false);
     } else {
       final pStr = page.toString().padLeft(3, '0');
-      await _player.play(UrlSource('https://mp3quran.net'));
+      final url = 'https://mp3quran.net';
+      await _player.play(UrlSource(url));
       setState(() => isPlaying = true);
     }
   }
@@ -240,5 +240,3 @@ class QuranPageState extends State<QuranPage> {
               onPageChanged: (i) {
                 if (isPlaying) {
                   _player.stop();
-                  setState(() => isPlaying = false);
-                }
